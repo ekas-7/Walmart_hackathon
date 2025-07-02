@@ -1,0 +1,23 @@
+import express from 'express'
+import cors from 'cors';
+import 'dotenv/config'
+
+import connectDB from './config/db.js';
+import authRouter from './routes/AuthRoutes.js';
+import adminRouter from './routes/AdminRoutes.js';
+import userRouter from './routes/UserRoutes.js';
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json())
+app.use(cors()) 
+connectDB();
+
+app.use('/api/auth', authRouter);
+app.use('/api/admin', adminRouter);
+app.use('/api/user', userRouter);
+
+app.listen(PORT,() => {
+    console.log(`server stated on ${PORT}`);
+})
