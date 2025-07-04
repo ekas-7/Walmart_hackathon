@@ -1,5 +1,7 @@
 // controllers/AdminController.js
 import Product from '../models/ProductModel.js';
+import Order from '../models/OrderModel.js';
+import User from '../models/UserModel.js';
 import { uploadImage } from '../config/cloudinary.js';
 import { cleanupTempFiles } from '../middlewares/multer.js';
 
@@ -93,4 +95,122 @@ const addProduct = async (req, res) => {
   }
 };
 
-export { addProduct };
+const updateProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log(`Updating product with ID: ${id}`);
+    
+    const updateData = req.body;
+
+    const product = await Product.findById(id);
+    if (!product) return res.status(404).json({ message: 'Product not found' });
+
+    Object.keys(updateData).forEach((key) => {
+      if (key in product) {
+        product[key] = updateData[key];
+      }
+    });
+
+    await product.save();
+
+    res.status(200).json({ message: 'Product updated successfully', product });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+const deleteProduct = async (req, res) => {
+  try {
+    const productId = req.params.id;
+
+    const product = await Product.findById(productId);
+
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+
+    await product.deleteOne();
+
+    res.status(200).json({ success: true, message: 'Product deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting product:', error);
+    res.status(500).json({ success: false, message: 'Server Error' });
+  }
+};
+
+const updateOrderStatus = async (req, res) => {
+  try {
+    const { status,orderId,userId } = req.body;
+
+    const validStatuses = ['Processing', 'Shipped', 'Delivered', 'Cancelled'];
+
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid order status' });
+    }
+
+    const order = await Order.findOne({ _id: orderId, user: userId });
+
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found for this user' });
+    }
+
+    order.orderStatus = status;
+
+    if (status === 'Delivered') {
+      order.deliveredAt = new Date();
+    }
+
+    await order.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Order status updated successfully',
+      order,
+    });
+  } catch (error) {
+    console.error('Error updating order status:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+const getAllUsers = async (req, res) => {
+  try {
+    const users = await User.find().select('-password'); // exclude password
+    res.status(200).json({ success: true, users });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Failed to fetch users', error: err.message });
+  }
+};
+
+const getUserById = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const user = await User.findById(userId).select('-password');
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    res.status(200).json({ success: true, user });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Failed to fetch user', error: err.message });
+  }
+};
+
+const deleteUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const user = await User.findByIdAndDelete(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    res.status(200).json({ success: true, message: 'User deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Failed to delete user', error: err.message });
+  }
+};
+
+
+export { addProduct,updateProduct,deleteProduct,updateOrderStatus, getAllUsers,getUserById,deleteUser };
