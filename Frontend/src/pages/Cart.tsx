@@ -18,14 +18,16 @@ const Cart = () => {
       name: "Samsung 55\" 4K Smart TV",
       price: 399.99,
       quantity: 1,
-      image: "📺"
+      image: "📺",
+      imageUrl: "https://images.unsplash.com/photo-1593784991095-a205069470b6?w=400&h=400&fit=crop&crop=center&q=80"
     },
     {
       id: 2,
       name: "Apple iPhone 15 Pro",
       price: 999.99,
       quantity: 1,
-      image: "📱"
+      image: "📱",
+      imageUrl: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=400&fit=crop&crop=center&q=80"
     }
   ];
 
@@ -83,7 +85,20 @@ const Cart = () => {
             <div className="lg:col-span-2 space-y-4">
               {cartItems.map((item) => (
                 <div key={item.id} className="bg-white border rounded-lg p-4 flex items-center gap-4">
-                  <div className="text-4xl">{item.image}</div>
+                  <div className="w-20 h-20 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
+                    <img 
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        // Fallback to emoji if image fails to load
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                        target.nextElementSibling?.classList.remove('hidden');
+                      }}
+                    />
+                    <span className="text-2xl hidden">{item.image}</span>
+                  </div>
                   <div className="flex-1">
                     <h3 className="font-semibold text-gray-900">{item.name}</h3>
                     <p className="text-xl font-bold text-gray-900">${item.price.toFixed(2)}</p>

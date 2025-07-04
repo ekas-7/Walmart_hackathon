@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -25,7 +24,7 @@ const mockProducts: Product[] = [
     originalPrice: 599.99,
     rating: 4.5,
     reviews: 1234,
-    image: "📺",
+    image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400&h=400&fit=crop&crop=center",
     category: "Electronics"
   },
   {
@@ -34,7 +33,7 @@ const mockProducts: Product[] = [
     price: 999.99,
     rating: 4.8,
     reviews: 856,
-    image: "📱",
+    image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=400&fit=crop&crop=center",
     category: "Electronics"
   },
   {
@@ -44,7 +43,7 @@ const mockProducts: Product[] = [
     originalPrice: 120.00,
     rating: 4.6,
     reviews: 432,
-    image: "👟",
+    image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400&h=400&fit=crop&crop=center",
     category: "Fashion"
   },
   {
@@ -54,7 +53,7 @@ const mockProducts: Product[] = [
     originalPrice: 99.99,
     rating: 4.7,
     reviews: 2156,
-    image: "🍲",
+    image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=400&fit=crop&crop=center",
     category: "Home & Garden"
   },
   {
@@ -64,7 +63,7 @@ const mockProducts: Product[] = [
     originalPrice: 549.99,
     rating: 4.4,
     reviews: 678,
-    image: "🧹",
+    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop&crop=center",
     category: "Home & Garden"
   },
   {
@@ -73,7 +72,7 @@ const mockProducts: Product[] = [
     price: 2.99,
     rating: 4.2,
     reviews: 89,
-    image: "🍌",
+    image: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400&h=400&fit=crop&crop=center",
     category: "Groceries"
   },
   {
@@ -82,7 +81,7 @@ const mockProducts: Product[] = [
     price: 199.99,
     rating: 4.8,
     reviews: 345,
-    image: "🧱",
+    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop&crop=center",
     category: "Toys"
   },
   {
@@ -91,7 +90,7 @@ const mockProducts: Product[] = [
     price: 49.99,
     rating: 4.3,
     reviews: 234,
-    image: "🚗",
+    image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400&h=400&fit=crop&crop=center",
     category: "Automotive"
   }
 ];
@@ -99,6 +98,7 @@ const mockProducts: Product[] = [
 const Category = () => {
   const { categoryName } = useParams<{ categoryName: string }>();
   const [cartItems, setCartItems] = useState(0);
+  const [imageErrors, setImageErrors] = useState<{ [key: number]: boolean }>({});
   const { toast } = useToast();
 
   const categoryProducts = mockProducts.filter(
@@ -113,6 +113,22 @@ const Category = () => {
       title: "Added to cart!",
       description: `${product.name} has been added to your cart.`,
     });
+  };
+
+  const handleImageError = (productId: number) => {
+    setImageErrors(prev => ({ ...prev, [productId]: true }));
+  };
+
+  const getImageFallback = (category: string) => {
+    const fallbacks: { [key: string]: string } = {
+      'Electronics': '📺',
+      'Fashion': '👟',
+      'Home & Garden': '🏠',
+      'Groceries': '🍌',
+      'Toys': '🧱',
+      'Automotive': '🚗'
+    };
+    return fallbacks[category] || '📦';
   };
 
   return (
@@ -139,7 +155,17 @@ const Category = () => {
               <div key={product.id} className="bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 p-4">
                 <div className="relative mb-4">
                   <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
-                    <span className="text-4xl">{product.image}</span>
+                    {imageErrors[product.id] ? (
+                      <span className="text-4xl">{getImageFallback(product.category)}</span>
+                    ) : (
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover rounded-lg"
+                        onError={() => handleImageError(product.id)}
+                        loading="lazy"
+                      />
+                    )}
                   </div>
                   {product.originalPrice && (
                     <div className="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded">

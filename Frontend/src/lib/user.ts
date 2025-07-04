@@ -1,10 +1,4 @@
-const API_BASE_URL =
-  process.env.REACT_APP_API_BASE_URL ||
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  (typeof window !== 'undefined' && (window as any).API_BASE_URL) ||
-  (typeof window !== 'undefined'
-    ? `${window.location.protocol}//${window.location.hostname}:3000`
-    : 'http://localhost:3000');
+const API_BASE_URL = 'http://localhost:3000'; // Change if your backend runs on a different port
 
 function getAuthHeaders() {
   const token = localStorage.getItem('authToken');

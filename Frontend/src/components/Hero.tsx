@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -38,7 +37,13 @@ const Hero = () => {
                 </span>
               </div>
             </div>
-            <div className="absolute right-4 top-4 text-6xl opacity-20">🎆</div>
+            <div className="absolute right-0 top-0 w-32 h-32 opacity-20">
+              <img 
+                src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=128&h=128&fit=crop&crop=center" 
+                alt="Fireworks" 
+                className="w-full h-full object-cover rounded-full"
+              />
+            </div>
           </div>
 
           {/* Jurassic World promotion */}
@@ -53,7 +58,13 @@ const Hero = () => {
             >
               Shop toys & more
             </Button>
-            <div className="absolute right-2 bottom-2 text-4xl opacity-30">🦕</div>
+            <div className="absolute right-0 bottom-0 w-20 h-20 opacity-40">
+              <img 
+                src="https://images.unsplash.com/photo-1518594023345-49064cd3a825?w=80&h=80&fit=crop&crop=center" 
+                alt="Dinosaur toy" 
+                className="w-full h-full object-cover rounded-lg"
+              />
+            </div>
           </div>
 
           {/* Premium beauty */}
@@ -69,7 +80,13 @@ const Hero = () => {
             >
               Shop now
             </Button>
-            <div className="absolute right-2 bottom-2 text-3xl opacity-30">💄</div>
+            <div className="absolute right-0 bottom-0 w-16 h-16 opacity-40">
+              <img 
+                src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=64&h=64&fit=crop&crop=center" 
+                alt="Beauty products" 
+                className="w-full h-full object-cover rounded-lg"
+              />
+            </div>
           </div>
         </div>
 
@@ -88,7 +105,13 @@ const Hero = () => {
             >
               Shop now
             </Button>
-            <div className="absolute right-2 bottom-2 text-3xl opacity-30">✨</div>
+            <div className="absolute right-0 bottom-0 w-16 h-16 opacity-40">
+              <img 
+                src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=64&h=64&fit=crop&crop=center" 
+                alt="Cosmetics" 
+                className="w-full h-full object-cover rounded-lg"
+              />
+            </div>
           </div>
 
           {/* Hot new arrivals */}
@@ -103,7 +126,13 @@ const Hero = () => {
             >
               Shop now
             </Button>
-            <div className="absolute right-2 bottom-2 text-3xl opacity-30">👟</div>
+            <div className="absolute right-0 bottom-0 w-16 h-16 opacity-40">
+              <img 
+                src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=64&h=64&fit=crop&crop=center" 
+                alt="Sneakers" 
+                className="w-full h-full object-cover rounded-lg"
+              />
+            </div>
           </div>
 
           {/* Up to 50% off */}
@@ -118,7 +147,13 @@ const Hero = () => {
             >
               Shop now
             </Button>
-            <div className="absolute right-2 bottom-2 text-3xl opacity-30">🏠</div>
+            <div className="absolute right-0 bottom-0 w-16 h-16 opacity-40">
+              <img 
+                src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=64&h=64&fit=crop&crop=center" 
+                alt="Home decor" 
+                className="w-full h-full object-cover rounded-lg"
+              />
+            </div>
           </div>
 
           {/* Summer home trends */}
@@ -134,7 +169,13 @@ const Hero = () => {
             >
               Shop home
             </Button>
-            <div className="absolute right-2 bottom-2 text-3xl opacity-30">🌿</div>
+            <div className="absolute right-0 bottom-0 w-16 h-16 opacity-40">
+              <img 
+                src="https://images.unsplash.com/photo-1563298723-dcfebaa392e3?w=64&h=64&fit=crop&crop=center" 
+                alt="Plants" 
+                className="w-full h-full object-cover rounded-lg"
+              />
+            </div>
           </div>
         </div>
       </div>
