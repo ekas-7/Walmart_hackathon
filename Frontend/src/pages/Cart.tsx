@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -6,9 +5,11 @@ import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import * as userApi from '../lib/user';
 
 const Cart = () => {
   const { toast } = useToast();
+  const [loading, setLoading] = React.useState(false);
   
   // Mock cart items - in a real app, this would come from state management
   const cartItems = [
@@ -35,6 +36,24 @@ const Cart = () => {
       title: "Item removed",
       description: "Item has been removed from your cart.",
     });
+  };
+
+  const handleProceedToCheckout = async () => {
+    setLoading(true);
+    try {
+      // In a real app, collect cart items from state/store
+      const items = cartItems.map(item => ({ productId: item.id, quantity: item.quantity }));
+      const res = await userApi.placeOrder({ items });
+      toast({
+        title: res.success ? 'Order placed!' : 'Order failed',
+        description: res.message || (res.success ? 'Your order has been placed.' : 'Something went wrong.'),
+      });
+      // Optionally, redirect or clear cart here
+    } catch (e) {
+      toast({ title: 'Order failed', description: 'Something went wrong.' });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -111,8 +130,8 @@ const Cart = () => {
                   <span>${(total * 1.08).toFixed(2)}</span>
                 </div>
               </div>
-              <Button className="w-full bg-blue-600 hover:bg-blue-700 mb-2">
-                Proceed to Checkout
+              <Button className="w-full bg-blue-600 hover:bg-blue-700 mb-2" onClick={handleProceedToCheckout} disabled={loading}>
+                {loading ? 'Processing...' : 'Proceed to Checkout'}
               </Button>
               <Link to="/">
                 <Button variant="outline" className="w-full">Continue Shopping</Button>

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, ShoppingCart, Menu, MapPin, User } from 'lucide-react';
@@ -11,6 +10,7 @@ interface HeaderProps {
 
 const Header = ({ cartItems }: HeaderProps) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [isLoggedIn, setIsLoggedIn] = useState(() => !!localStorage.getItem('authToken'));
   const navigate = useNavigate();
 
   const handleSearch = (e: React.FormEvent) => {
@@ -24,6 +24,23 @@ const Header = ({ cartItems }: HeaderProps) => {
     const categorySlug = category.toLowerCase().replace(/\s+/g, '-');
     navigate(`/category/${categorySlug}`);
   };
+
+  const handleSignIn = () => {
+    navigate('/signin');
+  };
+
+  const handleSignOut = () => {
+    localStorage.removeItem('authToken');
+    setIsLoggedIn(false);
+    navigate('/');
+  };
+
+  // Listen for auth changes (optional, for multi-tab)
+  React.useEffect(() => {
+    const onStorage = () => setIsLoggedIn(!!localStorage.getItem('authToken'));
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   return (
     <header className="bg-blue-600 text-white">
@@ -74,10 +91,17 @@ const Header = ({ cartItems }: HeaderProps) => {
 
           {/* Right side icons */}
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" className="hidden md:flex items-center gap-2 text-white hover:bg-blue-500">
-              <User className="h-5 w-5" />
-              <span className="text-sm">Sign In</span>
-            </Button>
+            {!isLoggedIn ? (
+              <Button variant="ghost" size="sm" className="hidden md:flex items-center gap-2 text-white hover:bg-blue-500" onClick={handleSignIn}>
+                <User className="h-5 w-5" />
+                <span className="text-sm">Sign In</span>
+              </Button>
+            ) : (
+              <Button variant="ghost" size="sm" className="hidden md:flex items-center gap-2 text-white hover:bg-blue-500" onClick={handleSignOut}>
+                <User className="h-5 w-5" />
+                <span className="text-sm">Sign Out</span>
+              </Button>
+            )}
             
             <Link to="/cart">
               <Button variant="ghost" size="sm" className="relative text-white hover:bg-blue-500">

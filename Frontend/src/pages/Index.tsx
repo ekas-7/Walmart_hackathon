@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
@@ -119,7 +118,18 @@ const mockProducts: Product[] = [
 
 const Index = () => {
   const [cartItems, setCartItems] = useState(0);
+  const [isLoggedIn, setIsLoggedIn] = useState(() => !!localStorage.getItem('authToken'));
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    const onStorage = () => setIsLoggedIn(!!localStorage.getItem('authToken'));
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  React.useEffect(() => {
+    setIsLoggedIn(!!localStorage.getItem('authToken'));
+  }, []);
 
   const handleAddToCart = (product: Product) => {
     setCartItems(prev => prev + 1);
@@ -132,6 +142,9 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-white">
       <Header cartItems={cartItems} />
+      {isLoggedIn && (
+        <div className="bg-green-100 text-green-800 text-center py-2 font-semibold">Welcome! You are signed in.</div>
+      )}
       <Hero />
       <div id="categories-section">
         <Categories />
