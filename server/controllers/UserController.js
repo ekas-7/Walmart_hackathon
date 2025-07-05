@@ -16,7 +16,7 @@ const getAllProducts = async (req, res) => {
     console.error('Get All Products Error:', error.message);
     res.status(500).json({
       success: false,
-      message: 'Server error while fetching products.',
+      message: error.message,
     });
   }
 };
@@ -49,7 +49,10 @@ const updateUserProfile = async (req, res) => {
     res.status(200).json({ message: 'Profile updated successfully' });
 
   } catch (error) {
-    res.status(500).json({ message: 'Something went wrong', error: error.message });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
@@ -108,7 +111,11 @@ const placeOrder = async (req, res) => {
       order: newOrder
     });
   } catch (error) {
-    res.status(500).json({ message: 'Order placement failed', error: error.message });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+
+    });
   }
 };
 
@@ -125,13 +132,16 @@ const getSingleProduct = async (req, res) => {
     res.status(200).json({ success: true, product });
   } catch (error) {
     console.error("Error fetching product:", error);
-    res.status(500).json({ success: false, message: "Server Error" });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
 const addToCart = async (req, res) => {
   try {
-    const { productId, quantity,userId } = req.body;
+    const { productId, quantity, userId } = req.body;
 
     const user = await User.findById(userId);
     const product = await Product.findById(productId);
@@ -159,13 +169,16 @@ const addToCart = async (req, res) => {
     });
   } catch (error) {
     console.error('Error adding to cart:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
 const updateCartQuantity = async (req, res) => {
   try {
-    const { productId, quantity,userId } = req.body;
+    const { productId, quantity, userId } = req.body;
 
     if (!productId || !userId) {
       return res.status(400).json({ success: false, message: 'Product ID and User ID are required' });
@@ -198,13 +211,16 @@ const updateCartQuantity = async (req, res) => {
     });
   } catch (error) {
     console.error('Error updating cart quantity:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
 const removeFromCart = async (req, res) => {
   try {
-    const { productId,userId } = req.body;
+    const { productId, userId } = req.body;
 
     if (!productId || !userId) {
       return res.status(400).json({ success: false, message: 'Product ID and User ID are required' });
@@ -235,13 +251,16 @@ const removeFromCart = async (req, res) => {
     });
   } catch (error) {
     console.error('Error removing item from cart:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
 const addToWishlist = async (req, res) => {
   try {
-    const { productId,userId } = req.body;
+    const { productId, userId } = req.body;
 
     const user = await User.findById(userId);
     const product = await Product.findById(productId);
@@ -260,13 +279,16 @@ const addToWishlist = async (req, res) => {
     res.status(200).json({ success: true, message: 'Product added to wishlist', wishlist: user.wishlist });
   } catch (error) {
     console.error('Error adding to wishlist:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
 const removeFromWishlist = async (req, res) => {
   try {
-    const { productId,userId } = req.body;
+    const { productId, userId } = req.body;
 
     const user = await User.findById(userId);
 
@@ -285,13 +307,16 @@ const removeFromWishlist = async (req, res) => {
     res.status(200).json({ success: true, message: 'Product removed from wishlist', wishlist: user.wishlist });
   } catch (error) {
     console.error('Error removing from wishlist:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
 const getWishlist = async (req, res) => {
   try {
-    const {userId} = req.body;
+    const { userId } = req.body;
 
     if (!userId) {
       return res.status(400).json({ success: false, message: 'User ID is required' });
@@ -310,7 +335,10 @@ const getWishlist = async (req, res) => {
     res.status(200).json({ success: true, wishlist: user.wishlist });
   } catch (error) {
     console.error('Error getting wishlist:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
@@ -337,14 +365,17 @@ const getAllOrders = async (req, res) => {
     });
   } catch (error) {
     console.error('Error getting all orders:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
 const getSingleOrder = async (req, res) => {
   try {
     const orderId = req.params.id;
-    const { userId} = req.body;
+    const { userId } = req.body;
 
     if (!userId || !orderId) {
       return res.status(400).json({ success: false, message: 'User ID and Order ID are required' });
@@ -372,7 +403,10 @@ const getSingleOrder = async (req, res) => {
     res.status(200).json({ success: true, order });
   } catch (error) {
     console.error('Error getting single order:', error);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
@@ -382,12 +416,12 @@ const recalcRating = product => {
     product.numOfReviews === 0
       ? 0
       : product.reviews.reduce((sum, r) => sum + r.rating, 0) /
-        product.numOfReviews;
+      product.numOfReviews;
 };
 
 const addReview = async (req, res) => {
   try {
-    const { userId, rating, comment,productId } = req.body;
+    const { userId, rating, comment, productId } = req.body;
 
     if (!userId || !productId || rating === undefined) {
       return res.status(400).json({ message: 'User ID, Product ID and Rating are required' });
@@ -410,14 +444,17 @@ const addReview = async (req, res) => {
     await product.save();
 
     res.status(201).json({ message: 'Review added', reviews: product.reviews });
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to add review', error: err.message });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
 const updateReview = async (req, res) => {
   try {
-    const { rating, comment,reviewId,productId } = req.body;
+    const { rating, comment, reviewId, productId } = req.body;
 
     const product = await Product.findById(productId);
     if (!product) return res.status(404).json({ message: 'Product not found' });
@@ -433,10 +470,13 @@ const updateReview = async (req, res) => {
     await product.save();
 
     res.status(200).json({ message: 'Review updated', reviews: product.reviews });
-  } catch (err) {
+  } catch (error) {
     res
       .status(500)
-      .json({ message: 'Failed to update review', error: err.message });
+      .json({
+        success: false,
+        message: error.message,
+      });
   }
 };
 
@@ -464,8 +504,11 @@ const deleteReview = async (req, res) => {
     await product.save();
 
     res.status(200).json({ message: 'Review deleted', reviews: product.reviews });
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to delete review', error: err.message });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
@@ -488,13 +531,17 @@ const getAllReviews = async (req, res) => {
       ratings: product.ratings,
       numOfReviews: product.numOfReviews,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to fetch reviews', error: err.message });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
 
-export { getAllProducts,updateUserProfile,placeOrder,getSingleProduct,addToCart,updateCartQuantity,removeFromCart,
-  addToWishlist, removeFromWishlist, getWishlist,getAllOrders, getSingleOrder,
+export {
+  getAllProducts, updateUserProfile, placeOrder, getSingleProduct, addToCart, updateCartQuantity, removeFromCart,
+  addToWishlist, removeFromWishlist, getWishlist, getAllOrders, getSingleOrder,
   addReview, updateReview, deleteReview, getAllReviews
- };
+};
