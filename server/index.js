@@ -14,10 +14,12 @@ app.use(express.json())
 app.use(cors()) 
 connectDB();
 
+console.log("hello");
+
 app.use('/api/auth', authRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/user', userRouter);
 
 app.listen(PORT,() => {
-    console.log(`server stated on ${PORT}`);
+    console.log(`server stated on ${PORT} :-`);
 })
