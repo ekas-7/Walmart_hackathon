@@ -1,7 +1,9 @@
-const API_BASE_URL = 'http://localhost:3000'; // Change if your backend runs on a different port
-
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+if (!API_BASE_URL) {
+  throw new Error("VITE_API_BASE_URL is not defined");
+}
 function getAuthHeaders() {
-  const token = localStorage.getItem('authToken');
+  const token = localStorage.getItem("authToken");
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
@@ -18,8 +20,8 @@ export async function getSingleProduct(id: string) {
 // Profile
 export async function updateUserProfile(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/update-profile`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   return res.json();
@@ -28,24 +30,24 @@ export async function updateUserProfile(data: any) {
 // Cart
 export async function addToCart(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/add-to-cart`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   return res.json();
 }
 export async function updateCartQuantity(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/update-cart-quantity`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   return res.json();
 }
 export async function removeFromCart(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/remove-from-cart`, {
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   return res.json();
@@ -54,16 +56,16 @@ export async function removeFromCart(data: any) {
 // Wishlist
 export async function addToWishlist(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/add-to-wishlist`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   return res.json();
 }
 export async function removeFromWishlist(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/remove-from-wishlist`, {
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   return res.json();
@@ -78,8 +80,8 @@ export async function getWishlist() {
 // Orders
 export async function placeOrder(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/place-order`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   return res.json();
@@ -100,24 +102,24 @@ export async function getSingleOrder(id: string) {
 // Reviews
 export async function addReview(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/add-review`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   return res.json();
 }
 export async function updateReview(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/update-review`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   return res.json();
 }
 export async function deleteReview(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/delete-review`, {
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
   return res.json();
