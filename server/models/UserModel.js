@@ -42,13 +42,36 @@ const userSchema = new mongoose.Schema({
   cart: [
     {
       productId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Product',
+        type: String, // Using String for demo product IDs
+        required: true,
+      },
+      productName: {
+        type: String,
+        required: true,
+      },
+      price: {
+        type: Number,
+        required: true,
       },
       quantity: {
         type: Number,
         default: 1,
+        min: 1,
       },
+      total: {
+        type: Number,
+        required: true,
+      },
+      image: {
+        type: String,
+      },
+      category: {
+        type: String,
+      },
+      addedAt: {
+        type: Date,
+        default: Date.now,
+      }
     }
   ],
 

@@ -73,7 +73,7 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
     setTyping(true);
 
     try {
-      // Call the backend API
+      // Call the backend API with correct endpoint
       const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chatbot/chat`, {
         method: 'POST',
         headers: {
@@ -84,13 +84,20 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
         },
         body: JSON.stringify({
           message: content,
+          isVoice,
           context: {
-            messages: get().messages.slice(-5) // Send last 5 messages for context
+            messages: get().messages.slice(-5), // Send last 5 messages for context
+            timestamp: new Date().toISOString()
           }
         })
       });
 
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
       const data = await response.json();
+      console.log('API Response:', data);
       
       if (data.success) {
         // Execute function call if present
@@ -107,10 +114,7 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
           });
         }
       } else {
-        addMessage({
-          type: 'assistant',
-          content: "I'm sorry, I encountered an error. Please try again."
-        });
+        throw new Error(data.message || 'Unknown error occurred');
       }
     } catch (error) {
       console.error('Chat error:', error);
@@ -142,28 +146,54 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
         case 'addToCart': {
           const { productName, quantity = 1 } = functionCall.arguments;
           
-          // Search for the product
-          const products = searchProducts(productName);
-          if (products.length === 0) {
-            return `❌ Sorry, I couldn't find "${productName}" in our store.`;
-          }
-          
-          const product = products[0];
-          
-          // Try to add to cart (if user is logged in)
+          // Try to add to cart via API
           const authToken = localStorage.getItem('authToken');
-          if (authToken) {
-            try {
-              await addToCart({
-                productId: product.id,
-                quantity: quantity
-              });
-              return `✅ Added ${quantity} x ${product.name} ($${product.price}) to your cart!`;
-            } catch (error) {
-              return `✅ Found ${product.name} ($${product.price}) - Please log in to add to cart.`;
+          if (!authToken) {
+            return `❌ Please log in to add items to your cart.`;
+          }
+
+          try {
+            const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chatbot/cart/add`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${authToken}`
+              },
+              body: JSON.stringify({
+                productName,
+                quantity
+              })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+              return `✅ ${data.message}\n💰 Cart total: $${data.cartTotal}\n🛒 Items in cart: ${data.cartItemCount}`;
+            } else {
+              if (data.requiresAuth) {
+                return `❌ Please log in to add items to your cart.`;
+              } else if (data.suggestions) {
+                const suggestionList = data.suggestions.slice(0, 3).map(p => 
+                  `• ${p.name} - $${p.price}`
+                ).join('\n');
+                return `❌ ${data.error}\n\n🔍 ${data.message || 'Here are some suggestions:'}\n${suggestionList}`;
+              } else if (data.alternatives) {
+                const altList = data.alternatives.slice(0, 3).map(p => 
+                  `• ${p.name} - $${p.price}`
+                ).join('\n');
+                return `❌ ${data.error}\n\n💡 ${data.message}\n${altList}`;
+              } else {
+                return `❌ ${data.error}`;
+              }
             }
-          } else {
-            return `✅ Found ${product.name} ($${product.price}) - Please log in to add to cart.`;
+          } catch (error) {
+            // Fallback to demo search if API fails
+            const products = searchProducts(productName);
+            if (products.length === 0) {
+              return `❌ Sorry, I couldn't find "${productName}" in our store.`;
+            }
+            const product = products[0];
+            return `✅ Found ${product.name} ($${product.price}) - Please ensure you're logged in to add to cart.`;
           }
         }
 
@@ -184,26 +214,80 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
 
         case 'removeFromCart': {
           const { productName } = functionCall.arguments;
-          const products = searchProducts(productName);
-          
-          if (products.length === 0) {
-            return `❌ Couldn't find "${productName}" to remove.`;
-          }
-          
-          const product = products[0];
           
           const authToken = localStorage.getItem('authToken');
-          if (authToken) {
-            try {
-              await removeFromCart({
-                productId: product.id
-              });
-              return `✅ Removed ${product.name} from your cart.`;
-            } catch (error) {
-              return `❌ Please log in to manage your cart.`;
-            }
-          } else {
+          if (!authToken) {
             return `❌ Please log in to manage your cart.`;
+          }
+
+          try {
+            const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chatbot/cart/remove`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${authToken}`
+              },
+              body: JSON.stringify({
+                productName
+              })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+              return `✅ ${data.message}\n💰 Cart total: $${data.cartTotal}\n🛒 Items in cart: ${data.cartItemCount}`;
+            } else {
+              if (data.requiresAuth) {
+                return `❌ Please log in to manage your cart.`;
+              } else if (data.currentCart && data.currentCart.length > 0) {
+                const cartList = data.currentCart.slice(0, 5).map(item => 
+                  `• ${item.name} (${item.quantity}x) - $${item.price}`
+                ).join('\n');
+                return `❌ ${data.error}\n\n🛒 Current cart:\n${cartList}`;
+              } else {
+                return `❌ ${data.error}`;
+              }
+            }
+          } catch (error) {
+            return `❌ Error removing item from cart. Please try again.`;
+          }
+        }
+
+        case 'getCartStatus': {
+          const authToken = localStorage.getItem('authToken');
+          if (!authToken) {
+            return `❌ Please log in to view your cart.`;
+          }
+
+          try {
+            const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chatbot/cart/status`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${authToken}`
+              },
+              body: JSON.stringify({
+                detailed: true
+              })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+              if (data.cartItemCount === 0) {
+                return `🛒 Your cart is empty. Try asking me to add some items!`;
+              }
+              
+              const cartList = data.cart.slice(0, 10).map(item => 
+                `• ${item.name} (${item.quantity}x) - $${item.total.toFixed(2)}`
+              ).join('\n');
+              
+              return `🛒 Your Cart (${data.itemCount} items):\n\n${cartList}\n\n💰 Total: $${data.cartTotal}`;
+            } else {
+              return `❌ ${data.error}`;
+            }
+          } catch (error) {
+            return `❌ Error getting cart status. Please try again.`;
           }
         }
 
@@ -222,7 +306,7 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
           return `🏥 For personalized health recommendations, please consult with a healthcare professional.`;
         }
 
-        case 'checkout': {
+        case 'processCheckout': {
           const authToken = localStorage.getItem('authToken');
           if (!authToken) {
             return `❌ Please log in to proceed with checkout.`;
@@ -311,8 +395,21 @@ function generateDemoResponse(message: string) {
     return {
       message: "Processing checkout...",
       functionCall: {
-        name: 'checkout',
+        name: 'processCheckout',
         arguments: {}
+      }
+    };
+  }
+
+  // Cart management
+  if (lowerMessage.includes('cart') || lowerMessage.includes('my cart') || lowerMessage.includes('show cart')) {
+    return {
+      message: "Let me show you your cart contents.",
+      functionCall: {
+        name: 'getCartStatus',
+        arguments: {
+          detailed: true
+        }
       }
     };
   }
