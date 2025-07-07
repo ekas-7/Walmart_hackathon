@@ -5,11 +5,66 @@ import Order from '../models/OrderModel.js';
 
 const getAllProducts = async (req, res) => {
   try {
-    const products = await Product.find().sort({ createdAt: -1 }); // newest first
+    const { search, category, minPrice, maxPrice, sort, page = 1, limit = 20 } = req.query;
+    
+    // Build filter object
+    let filter = {};
+    
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } },
+        { brand: { $regex: search, $options: 'i' } },
+        { category: { $regex: search, $options: 'i' } }
+      ];
+    }
+    
+    if (category) {
+      filter.category = { $regex: category, $options: 'i' };
+    }
+    
+    if (minPrice || maxPrice) {
+      filter.price = {};
+      if (minPrice) filter.price.$gte = parseFloat(minPrice);
+      if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
+    }
+
+    // Build sort object
+    let sortOption = { createdAt: -1 }; // default sort by newest
+    if (sort) {
+      switch (sort) {
+        case 'price_asc':
+          sortOption = { price: 1 };
+          break;
+        case 'price_desc':
+          sortOption = { price: -1 };
+          break;
+        case 'rating':
+          sortOption = { ratings: -1 };
+          break;
+        case 'name':
+          sortOption = { name: 1 };
+          break;
+      }
+    }
+
+    // Calculate pagination
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+    
+    const products = await Product.find(filter)
+      .sort(sortOption)
+      .skip(skip)
+      .limit(parseInt(limit));
+      
+    const totalProducts = await Product.countDocuments(filter);
+    const totalPages = Math.ceil(totalProducts / parseInt(limit));
 
     res.status(200).json({
       success: true,
       count: products.length,
+      totalProducts,
+      totalPages,
+      currentPage: parseInt(page),
       products
     });
   } catch (error) {
@@ -316,11 +371,7 @@ const removeFromWishlist = async (req, res) => {
 
 const getWishlist = async (req, res) => {
   try {
-    const { userId } = req.body;
-
-    if (!userId) {
-      return res.status(400).json({ success: false, message: 'User ID is required' });
-    }
+    const userId = req.body.userId; // Set by auth middleware
 
     const user = await User.findById(userId).populate({
       path: 'wishlist',
@@ -344,7 +395,7 @@ const getWishlist = async (req, res) => {
 
 const getAllOrders = async (req, res) => {
   try {
-    const userId = req.body.userId;
+    const userId = req.body.userId; // Set by auth middleware
 
     const user = await User.findById(userId).populate({
       path: 'orders',
@@ -375,11 +426,12 @@ const getAllOrders = async (req, res) => {
 const getSingleOrder = async (req, res) => {
   try {
     const orderId = req.params.id;
-    const { userId } = req.body;
+    const userId = req.body.userId; // Set by auth middleware
 
-    if (!userId || !orderId) {
-      return res.status(400).json({ success: false, message: 'User ID and Order ID are required' });
+    if (!orderId) {
+      return res.status(400).json({ success: false, message: 'Order ID is required' });
     }
+
     const user = await User.findById(userId);
 
     if (!user) {
@@ -539,9 +591,99 @@ const getAllReviews = async (req, res) => {
   }
 };
 
+const getUserProfile = async (req, res) => {
+  try {
+    const userId = req.body.userId; // Set by auth middleware
+
+    const user = await User.findById(userId).select('-password');
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    res.status(200).json({ 
+      success: true, 
+      user 
+    });
+  } catch (error) {
+    console.error('Get User Profile Error:', error.message);
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+const getCart = async (req, res) => {
+  try {
+    const userId = req.body.userId; // Set by auth middleware
+
+    const user = await User.findById(userId).populate({
+      path: 'cart.productId',
+      model: 'Product',
+      select: 'name price discountedPrice images brand stock'
+    });
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    res.status(200).json({ 
+      success: true, 
+      cart: user.cart 
+    });
+  } catch (error) {
+    console.error('Get Cart Error:', error.message);
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// Add new API for getting categories
+const getCategories = async (req, res) => {
+  try {
+    const categories = await Product.distinct('category');
+    res.status(200).json({
+      success: true,
+      categories: categories.sort()
+    });
+  } catch (error) {
+    console.error('Get Categories Error:', error.message);
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// Add featured products API
+const getFeaturedProducts = async (req, res) => {
+  try {
+    const { limit = 10 } = req.query;
+    
+    const featuredProducts = await Product.find({ 
+      isFeatured: true 
+    })
+    .sort({ ratings: -1, createdAt: -1 })
+    .limit(parseInt(limit));
+
+    res.status(200).json({
+      success: true,
+      count: featuredProducts.length,
+      products: featuredProducts
+    });
+  } catch (error) {
+    console.error('Get Featured Products Error:', error.message);
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
 export {
   getAllProducts, updateUserProfile, placeOrder, getSingleProduct, addToCart, updateCartQuantity, removeFromCart,
   addToWishlist, removeFromWishlist, getWishlist, getAllOrders, getSingleOrder,
-  addReview, updateReview, deleteReview, getAllReviews
+  addReview, updateReview, deleteReview, getAllReviews, getUserProfile, getCart, getCategories, getFeaturedProducts
 };

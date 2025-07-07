@@ -212,5 +212,62 @@ const deleteUser = async (req, res) => {
   }
 };
 
+// Additional admin functions
+const getAllOrders = async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate('user', 'name email')
+      .populate('orders.product', 'name price images brand')
+      .sort({ createdAt: -1 });
 
-export { addProduct,updateProduct,deleteProduct,updateOrderStatus, getAllUsers,getUserById,deleteUser };
+    res.status(200).json({ 
+      success: true, 
+      count: orders.length,
+      orders 
+    });
+  } catch (err) {
+    res.status(500).json({ 
+      success: false, 
+      message: 'Failed to fetch orders', 
+      error: err.message 
+    });
+  }
+};
+
+const getDashboardStats = async (req, res) => {
+  try {
+    const totalUsers = await User.countDocuments({ role: 'user' });
+    const totalProducts = await Product.countDocuments();
+    const totalOrders = await Order.countDocuments();
+    
+    // Calculate total revenue
+    const orders = await Order.find({ 'paymentInfo.status': 'paid' });
+    const totalRevenue = orders.reduce((sum, order) => sum + order.totalPrice, 0);
+
+    // Get recent orders
+    const recentOrders = await Order.find()
+      .populate('user', 'name email')
+      .sort({ createdAt: -1 })
+      .limit(5);
+
+    res.status(200).json({
+      success: true,
+      stats: {
+        totalUsers,
+        totalProducts,
+        totalOrders,
+        totalRevenue,
+        recentOrders
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ 
+      success: false, 
+      message: 'Failed to fetch dashboard stats', 
+      error: err.message 
+    });
+  }
+};
+
+
+export { addProduct,updateProduct,deleteProduct,updateOrderStatus, getAllUsers,getUserById,deleteUser, getAllOrders, getDashboardStats };

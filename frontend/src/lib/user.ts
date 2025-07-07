@@ -2,55 +2,111 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 if (!API_BASE_URL) {
   throw new Error("VITE_API_BASE_URL is not defined");
 }
+
 function getAuthHeaders() {
   const token = localStorage.getItem("authToken");
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-// Products
-export async function getAllProducts() {
-  const res = await fetch(`${API_BASE_URL}/api/user/products`);
-  return res.json();
+// Helper function for handling API responses
+async function handleApiResponse(response: Response) {
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || `HTTP error! status: ${response.status}`);
+  }
+  return data;
 }
+
+// Products
+export async function getAllProducts(params?: {
+  search?: string;
+  category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: 'price_asc' | 'price_desc' | 'rating' | 'name';
+  page?: number;
+  limit?: number;
+}) {
+  const queryParams = new URLSearchParams();
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, value.toString());
+      }
+    });
+  }
+  
+  const url = `${API_BASE_URL}/api/user/products${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+  const res = await fetch(url);
+  return handleApiResponse(res);
+}
+
 export async function getSingleProduct(id: string) {
   const res = await fetch(`${API_BASE_URL}/api/user/get-product/${id}`);
-  return res.json();
+  return handleApiResponse(res);
+}
+
+export async function getCategories() {
+  const res = await fetch(`${API_BASE_URL}/api/user/categories`);
+  return handleApiResponse(res);
+}
+
+export async function getFeaturedProducts(limit?: number) {
+  const url = `${API_BASE_URL}/api/user/featured-products${limit ? `?limit=${limit}` : ''}`;
+  const res = await fetch(url);
+  return handleApiResponse(res);
 }
 
 // Profile
+export async function getUserProfile() {
+  const res = await fetch(`${API_BASE_URL}/api/user/profile`, {
+    headers: getAuthHeaders(),
+  });
+  return handleApiResponse(res);
+}
+
 export async function updateUserProfile(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/update-profile`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
 
 // Cart
+export async function getCart() {
+  const res = await fetch(`${API_BASE_URL}/api/user/cart`, {
+    headers: getAuthHeaders(),
+  });
+  return handleApiResponse(res);
+}
+
 export async function addToCart(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/add-to-cart`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
+
 export async function updateCartQuantity(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/update-cart-quantity`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
+
 export async function removeFromCart(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/remove-from-cart`, {
     method: "DELETE",
     headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
 
 // Wishlist
@@ -60,21 +116,23 @@ export async function addToWishlist(data: any) {
     headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
+
 export async function removeFromWishlist(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/remove-from-wishlist`, {
     method: "DELETE",
     headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
+
 export async function getWishlist() {
   const res = await fetch(`${API_BASE_URL}/api/user/wishlist`, {
     headers: getAuthHeaders(),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
 
 // Orders
@@ -84,19 +142,21 @@ export async function placeOrder(data: any) {
     headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
+
 export async function getAllOrders() {
   const res = await fetch(`${API_BASE_URL}/api/user/orders`, {
     headers: getAuthHeaders(),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
+
 export async function getSingleOrder(id: string) {
   const res = await fetch(`${API_BASE_URL}/api/user/order/${id}`, {
     headers: getAuthHeaders(),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
 
 // Reviews
@@ -106,25 +166,28 @@ export async function addReview(data: any) {
     headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
+
 export async function updateReview(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/update-review`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
+
 export async function deleteReview(data: any) {
   const res = await fetch(`${API_BASE_URL}/api/user/delete-review`, {
     method: "DELETE",
     headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(data),
   });
-  return res.json();
+  return handleApiResponse(res);
 }
+
 export async function getAllReviews(productId: string) {
   const res = await fetch(`${API_BASE_URL}/api/user/reviews/${productId}`);
-  return res.json();
+  return handleApiResponse(res);
 }
