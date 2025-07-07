@@ -11,6 +11,7 @@ import NotFound from "./pages/NotFound";
 import Signin from "./pages/Signin";
 import Signup from "./pages/Signup";
 import UserDemo from "./pages/UserDemo";
+import ChatbotContainer from "./components/chatbot/ChatbotContainer";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,9 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        
+        {/* AI Chatbot - Available on all pages */}
+        <ChatbotContainer />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
