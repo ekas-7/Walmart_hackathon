@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Search, ShoppingCart, Menu, MapPin, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import ChatbotToggleButton from './chatbot/ChatbotToggleButton';
 
 interface HeaderProps {
   cartItems: number;
@@ -102,6 +103,9 @@ const Header = ({ cartItems }: HeaderProps) => {
                 <span className="text-sm">Sign Out</span>
               </Button>
             )}
+            
+            {/* AI Chatbot Toggle */}
+            <ChatbotToggleButton />
             
             <Link to="/cart">
               <Button variant="ghost" size="sm" className="relative text-white hover:bg-blue-500">

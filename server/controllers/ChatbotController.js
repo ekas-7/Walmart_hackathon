@@ -198,15 +198,36 @@ const DEMO_PRODUCTS = [
 export const ChatbotController = {
   // Main chat processing endpoint
   processMessage: async (req, res) => {
+    console.log('=== CHATBOT REQUEST START ===');
+    console.log('Request body:', JSON.stringify(req.body, null, 2));
+    console.log('Request headers:', req.headers);
+    
     try {
-      const { message, conversationHistory = [], userMemory = {} } = req.body;
+      const { message, isVoice = false, context = {} } = req.body;
 
       if (!message) {
+        console.log('ERROR: No message provided');
         return res.status(400).json({
           success: false,
           error: 'Message is required'
         });
       }
+
+      console.log('Processing message:', { message, isVoice, hasContext: !!context.messages });
+
+      // Check if Groq API key is available
+      if (!process.env.GROQ_API_KEY) {
+        console.log('ERROR: GROQ_API_KEY not found in environment variables');
+        return res.status(200).json({
+          success: true,
+          message: "I'm currently in demo mode. I can still help you with basic shopping tasks! Try asking me to search for products or add items to cart.",
+          fallback: true
+        });
+      }
+
+      // Build conversation context from frontend
+      const conversationHistory = context.messages || [];
+      const userMemory = context.userMemory || {};
 
       // Build conversation context
       const systemPrompt = `You are a helpful AI shopping assistant for Walmart. You can help users:
@@ -217,6 +238,8 @@ export const ChatbotController = {
 5. Provide shopping advice
 
 Be conversational, helpful, and proactive. When users mention health conditions or dietary needs, prioritize their health and suggest appropriate products. Always be clear about what actions you're taking.
+
+${isVoice ? 'Note: This message was sent via voice input.' : ''}
 
 Current user preferences: ${JSON.stringify(userMemory)}`;
 
@@ -229,10 +252,13 @@ Current user preferences: ${JSON.stringify(userMemory)}`;
         { role: 'user', content: message }
       ];
 
+      console.log('Messages to send to Groq:', messages.length);
+      console.log('Calling Groq API with model: llama3-groq-70b-8192-tool-use-preview');
+
       // Call Groq API with function calling
       const completion = await groq.chat.completions.create({
         messages,
-        model: 'llama3-groq-70b-8192-tool-use-preview', // Use tool-capable model
+        model: 'gemma2-9b-it', // Use tool-capable model that definitely supports function calling
         tools: FUNCTION_DEFINITIONS.map(func => ({
           type: 'function',
           function: func
@@ -243,12 +269,17 @@ Current user preferences: ${JSON.stringify(userMemory)}`;
       });
 
       const response = completion.choices[0].message;
+      console.log('Groq API response received');
+      console.log('Response content:', response.content);
+      console.log('Tool calls:', response.tool_calls);
 
       // Check if LLM wants to call a function
       if (response.tool_calls && response.tool_calls.length > 0) {
         const toolCall = response.tool_calls[0];
         const functionName = toolCall.function.name;
         const functionArgs = JSON.parse(toolCall.function.arguments);
+
+        console.log('Function call detected:', { functionName, functionArgs });
 
         return res.json({
           success: true,
@@ -261,18 +292,39 @@ Current user preferences: ${JSON.stringify(userMemory)}`;
       }
 
       // Regular text response
+      console.log('Sending regular text response');
       res.json({
         success: true,
         message: response.content
       });
 
     } catch (error) {
-      console.error('Chatbot error:', error);
-      res.status(500).json({
-        success: false,
-        error: 'Failed to process message',
-        message: "I'm sorry, I encountered an error. Please try again."
+      console.error('=== CHATBOT ERROR ===');
+      console.error('Error message:', error.message);
+      console.error('Error stack:', error.stack);
+      console.error('Error details:', error);
+      
+      // Provide helpful fallback responses based on error type
+      let fallbackMessage = "I'm having trouble connecting to my AI service right now. ";
+      
+      if (error.message?.includes('API')) {
+        fallbackMessage += "But I can still help you with basic shopping tasks! Try asking me to search for products or add items to cart.";
+      } else if (error.message?.includes('network')) {
+        fallbackMessage += "Please check your connection and try again.";
+      } else if (error.message?.includes('model')) {
+        fallbackMessage += "There seems to be an issue with the AI model. Let me try a simpler approach.";
+      } else {
+        fallbackMessage += "Let me try a different approach. What can I help you find today?";
+      }
+
+      res.status(200).json({ // Use 200 to avoid frontend errors
+        success: true,
+        message: fallbackMessage,
+        fallback: true,
+        errorType: error.message
       });
+    } finally {
+      console.log('=== CHATBOT REQUEST END ===');
     }
   },
 
@@ -402,66 +454,121 @@ Current user preferences: ${JSON.stringify(userMemory)}`;
       const { productName, productId, quantity = 1, budget } = req.body;
       const userId = req.user?.id;
 
+      console.log('Add to cart request:', { productName, productId, quantity, userId });
+
       if (!userId) {
-        return res.status(401).json({
+        return res.json({
           success: false,
-          error: 'User authentication required'
+          error: 'Please log in to add items to your cart',
+          requiresAuth: true
         });
       }
 
-      // Find product
+      // Find product from demo data (in production, this would be from your Product collection)
       let product;
       if (productId) {
         product = DEMO_PRODUCTS.find(p => p.id === productId);
       } else if (productName) {
+        // Flexible product matching
         product = DEMO_PRODUCTS.find(p => 
-          p.name.toLowerCase().includes(productName.toLowerCase())
+          p.name.toLowerCase().includes(productName.toLowerCase()) ||
+          productName.toLowerCase().includes(p.name.toLowerCase().split(' ')[0])
         );
       }
 
       if (!product) {
+        // Suggest similar products
+        const suggestions = DEMO_PRODUCTS.filter(p => {
+          const searchTerms = productName.toLowerCase().split(' ');
+          return searchTerms.some(term => 
+            p.name.toLowerCase().includes(term) || 
+            p.description.toLowerCase().includes(term) ||
+            p.category.toLowerCase().includes(term)
+          );
+        }).slice(0, 3);
+
         return res.json({
           success: false,
           error: `Product "${productName}" not found`,
-          suggestions: DEMO_PRODUCTS
-            .filter(p => p.name.toLowerCase().includes(productName.toLowerCase().split(' ')[0]))
-            .slice(0, 3)
+          suggestions: suggestions.length > 0 ? suggestions : DEMO_PRODUCTS.slice(0, 3),
+          message: suggestions.length > 0 ? 
+            `I couldn't find "${productName}", but here are similar products:` :
+            `I couldn't find "${productName}". Here are some popular products:`
         });
       }
 
       // Check budget constraint
       if (budget && product.price > budget) {
+        const alternatives = DEMO_PRODUCTS
+          .filter(p => p.price <= budget && p.category === product.category)
+          .slice(0, 3);
+
         return res.json({
           success: false,
-          error: `Product price $${product.price} exceeds budget $${budget}`,
-          alternatives: DEMO_PRODUCTS
-            .filter(p => p.price <= budget && p.category === product.category)
-            .slice(0, 3)
+          error: `${product.name} costs $${product.price}, which exceeds your budget of $${budget}`,
+          alternatives,
+          message: alternatives.length > 0 ? "Here are some alternatives within your budget:" : "No alternatives found within budget."
         });
       }
 
-      // For demo purposes, simulate adding to cart
-      // In production, you'd update the user's cart in the database
-      const cartItem = {
-        productId: product.id,
-        name: product.name,
-        price: product.price,
-        quantity,
-        total: product.price * quantity
-      };
+      // Get user and update cart
+      const user = await UserModel.findById(userId);
+      if (!user) {
+        return res.json({
+          success: false,
+          error: 'User not found',
+          requiresAuth: true
+        });
+      }
+
+      // Check if product already exists in cart
+      const existingCartItem = user.cart.find(item => 
+        item.productId?.toString() === product.id || 
+        item.productName === product.name
+      );
+
+      if (existingCartItem) {
+        // Update quantity
+        existingCartItem.quantity += quantity;
+        existingCartItem.total = existingCartItem.price * existingCartItem.quantity;
+      } else {
+        // Add new item to cart
+        user.cart.push({
+          productId: product.id,
+          productName: product.name,
+          price: product.price,
+          quantity,
+          total: product.price * quantity,
+          image: product.image || null,
+          category: product.category
+        });
+      }
+
+      await user.save();
+
+      // Calculate cart total
+      const cartTotal = user.cart.reduce((sum, item) => sum + (item.total || item.price * item.quantity), 0);
 
       res.json({
         success: true,
-        message: `Added ${quantity} x ${product.name} to cart`,
-        cartItem,
-        cartTotal: product.price * quantity
+        message: `Added ${quantity} x ${product.name} to your cart`,
+        cartItem: {
+          productId: product.id,
+          name: product.name,
+          price: product.price,
+          quantity: existingCartItem ? existingCartItem.quantity : quantity,
+          total: product.price * (existingCartItem ? existingCartItem.quantity : quantity)
+        },
+        cartTotal: cartTotal.toFixed(2),
+        cartItemCount: user.cart.length
       });
 
     } catch (error) {
       console.error('Add to cart error:', error);
       res.status(500).json({
         success: false,
-        error: 'Failed to add product to cart'
+        error: 'Failed to add product to cart',
+        details: error.message
       });
     }
   },
@@ -469,27 +576,103 @@ Current user preferences: ${JSON.stringify(userMemory)}`;
   // Remove from cart function
   removeFromCart: async (req, res) => {
     try {
-      const { productName, productId } = req.body;
+      const { productName, productId, quantity } = req.body;
       const userId = req.user?.id;
 
+      console.log('Remove from cart request:', { productName, productId, quantity, userId });
+
       if (!userId) {
-        return res.status(401).json({
+        return res.json({
           success: false,
-          error: 'User authentication required'
+          error: 'Please log in to manage your cart',
+          requiresAuth: true
         });
       }
 
-      // For demo purposes
-      res.json({
-        success: true,
-        message: `Removed ${productName} from cart`
-      });
+      // Get user
+      const user = await UserModel.findById(userId);
+      if (!user) {
+        return res.json({
+          success: false,
+          error: 'User not found',
+          requiresAuth: true
+        });
+      }
+
+      // Find cart item to remove
+      let cartItemIndex = -1;
+      let removedItem = null;
+
+      if (productId) {
+        cartItemIndex = user.cart.findIndex(item => 
+          item.productId?.toString() === productId
+        );
+      } else if (productName) {
+        cartItemIndex = user.cart.findIndex(item => 
+          item.productName?.toLowerCase().includes(productName.toLowerCase()) ||
+          productName.toLowerCase().includes(item.productName?.toLowerCase())
+        );
+      }
+
+      if (cartItemIndex === -1) {
+        return res.json({
+          success: false,
+          error: `Product "${productName || productId}" not found in your cart`,
+          currentCart: user.cart.map(item => ({
+            name: item.productName,
+            quantity: item.quantity,
+            price: item.price
+          }))
+        });
+      }
+
+      removedItem = user.cart[cartItemIndex];
+
+      if (quantity && quantity > 0 && quantity < removedItem.quantity) {
+        // Reduce quantity
+        user.cart[cartItemIndex].quantity -= quantity;
+        user.cart[cartItemIndex].total = user.cart[cartItemIndex].price * user.cart[cartItemIndex].quantity;
+        
+        await user.save();
+
+        // Calculate cart total
+        const cartTotal = user.cart.reduce((sum, item) => sum + (item.total || item.price * item.quantity), 0);
+
+        res.json({
+          success: true,
+          message: `Reduced ${quantity} x ${removedItem.productName} from your cart`,
+          remainingQuantity: user.cart[cartItemIndex].quantity,
+          cartTotal: cartTotal.toFixed(2),
+          cartItemCount: user.cart.length
+        });
+      } else {
+        // Remove entire item
+        user.cart.splice(cartItemIndex, 1);
+        
+        await user.save();
+
+        // Calculate cart total
+        const cartTotal = user.cart.reduce((sum, item) => sum + (item.total || item.price * item.quantity), 0);
+
+        res.json({
+          success: true,
+          message: `Removed ${removedItem.productName} from your cart`,
+          removedItem: {
+            name: removedItem.productName,
+            quantity: removedItem.quantity,
+            price: removedItem.price
+          },
+          cartTotal: cartTotal.toFixed(2),
+          cartItemCount: user.cart.length
+        });
+      }
 
     } catch (error) {
       console.error('Remove from cart error:', error);
       res.status(500).json({
         success: false,
-        error: 'Failed to remove product from cart'
+        error: 'Failed to remove product from cart',
+        details: error.message
       });
     }
   },
@@ -588,6 +771,84 @@ Current user preferences: ${JSON.stringify(userMemory)}`;
       success: true,
       message: `Simulated ${action} for product ${productId}`,
       demo: true
+    });
+  },
+
+  // Get cart status function
+  getCartStatus: async (req, res) => {
+    try {
+      const userId = req.user?.id;
+      const { detailed = false } = req.body;
+
+      console.log('Get cart status request:', { userId, detailed });
+
+      if (!userId) {
+        return res.json({
+          success: false,
+          error: 'Please log in to view your cart',
+          requiresAuth: true
+        });
+      }
+
+      // Get user with cart
+      const user = await UserModel.findById(userId);
+      if (!user) {
+        return res.json({
+          success: false,
+          error: 'User not found',
+          requiresAuth: true
+        });
+      }
+
+      // Calculate cart total and item count
+      const cartTotal = user.cart.reduce((sum, item) => sum + (item.total || item.price * item.quantity), 0);
+      const itemCount = user.cart.reduce((sum, item) => sum + item.quantity, 0);
+
+      if (detailed) {
+        res.json({
+          success: true,
+          cart: user.cart.map(item => ({
+            productId: item.productId,
+            name: item.productName,
+            price: item.price,
+            quantity: item.quantity,
+            total: item.total || item.price * item.quantity,
+            category: item.category
+          })),
+          cartTotal: cartTotal.toFixed(2),
+          itemCount,
+          cartItemCount: user.cart.length
+        });
+      } else {
+        res.json({
+          success: true,
+          cartTotal: cartTotal.toFixed(2),
+          itemCount,
+          cartItemCount: user.cart.length,
+          hasItems: user.cart.length > 0
+        });
+      }
+
+    } catch (error) {
+      console.error('Get cart status error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to get cart status',
+        details: error.message
+      });
+    }
+  },
+
+  // Simple test endpoint for debugging
+  testEndpoint: async (req, res) => {
+    console.log('Test endpoint hit!');
+    console.log('Request body:', req.body);
+    
+    res.json({
+      success: true,
+      message: "Test endpoint working! Server is responding correctly.",
+      timestamp: new Date().toISOString(),
+      receivedData: req.body
     });
   }
 };

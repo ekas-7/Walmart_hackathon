@@ -11,7 +11,7 @@ import NotFound from "./pages/NotFound";
 import Signin from "./pages/Signin";
 import Signup from "./pages/Signup";
 import UserDemo from "./pages/UserDemo";
-import ChatbotContainer from "./components/chatbot/ChatbotContainer";
+import MainContentWrapper from "./components/chatbot/MainContentWrapper";
 
 const queryClient = new QueryClient();
 
@@ -21,20 +21,19 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/category/:categoryName" element={<Category />} />
-          <Route path="/search" element={<SearchResults />} />
-          <Route path="/signin" element={<Signin />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/user-demo" element={<UserDemo />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        
-        {/* AI Chatbot - Available on all pages */}
-        <ChatbotContainer />
+        <MainContentWrapper>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/category/:categoryName" element={<Category />} />
+            <Route path="/search" element={<SearchResults />} />
+            <Route path="/signin" element={<Signin />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/user-demo" element={<UserDemo />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </MainContentWrapper>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
