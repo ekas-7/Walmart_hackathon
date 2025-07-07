@@ -12,6 +12,11 @@ function getAuthHeaders() {
 async function handleApiResponse(response: Response) {
   const data = await response.json();
   if (!response.ok) {
+    console.error('API Error:', {
+      status: response.status,
+      statusText: response.statusText,
+      data
+    });
     throw new Error(data.message || `HTTP error! status: ${response.status}`);
   }
   return data;
@@ -76,9 +81,17 @@ export async function updateUserProfile(data: any) {
 
 // Cart
 export async function getCart() {
+  console.log('getCart: Starting request');
+  const headers = getAuthHeaders();
+  console.log('getCart: Headers:', headers);
+  
   const res = await fetch(`${API_BASE_URL}/api/user/cart`, {
-    headers: getAuthHeaders(),
+    headers,
   });
+  
+  console.log('getCart: Response status:', res.status);
+  console.log('getCart: Response headers:', Object.fromEntries(res.headers.entries()));
+  
   return handleApiResponse(res);
 }
 

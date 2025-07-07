@@ -60,11 +60,13 @@ const FUNCTION_DEFINITIONS = [
         },
         quantity: {
           type: 'number',
-          description: 'Quantity to add (default: 1)'
+          description: 'Quantity to add (default: 1)',
+          minimum: 1
         },
         budget: {
           type: 'number',
-          description: 'User budget constraint for the product'
+          description: 'User budget constraint for the product',
+          minimum: 0
         }
       },
       required: ['productName']
@@ -152,46 +154,78 @@ const DEMO_PRODUCTS = [
     id: '1',
     name: 'Organic Whole Milk',
     price: 4.99,
+    brand: 'Great Value',
     category: 'dairy',
     description: 'Fresh organic whole milk',
     healthTags: ['organic'],
-    diabeticFriendly: false
+    diabeticFriendly: false,
+    image: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&h=400&fit=crop'
   },
   {
     id: '2',
     name: 'Sugar-Free Greek Yogurt',
     price: 5.99,
+    brand: 'Chobani',
     category: 'dairy',
     description: 'Protein-rich sugar-free Greek yogurt',
     healthTags: ['sugar-free', 'high-protein'],
-    diabeticFriendly: true
+    diabeticFriendly: true,
+    image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&h=400&fit=crop'
   },
   {
     id: '3',
     name: 'Gaming Laptop - RTX 4060',
     price: 899.99,
+    brand: 'ASUS',
     category: 'electronics',
     description: 'High-performance gaming laptop with RTX 4060',
     healthTags: [],
-    diabeticFriendly: false
+    diabeticFriendly: false,
+    image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=400&fit=crop'
   },
   {
     id: '4',
     name: 'Almond Flour Bread',
     price: 6.99,
+    brand: 'Keto King',
     category: 'bakery',
     description: 'Low-carb almond flour bread',
     healthTags: ['low-carb', 'gluten-free'],
-    diabeticFriendly: true
+    diabeticFriendly: true,
+    image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=400&fit=crop'
   },
   {
     id: '5',
     name: 'Stevia Natural Sweetener',
     price: 8.99,
+    brand: 'Truvia',
     category: 'pantry',
     description: 'Zero-calorie natural stevia sweetener',
     healthTags: ['zero-calorie', 'natural'],
-    diabeticFriendly: true
+    diabeticFriendly: true,
+    image: 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=400&h=400&fit=crop'
+  },
+  {
+    id: '6',
+    name: 'ASUS Gaming Mouse',
+    price: 79.99,
+    brand: 'ASUS',
+    category: 'electronics',
+    description: 'High-precision wireless gaming mouse with RGB lighting',
+    healthTags: [],
+    diabeticFriendly: false,
+    image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&h=400&fit=crop'
+  },
+  {
+    id: '7',
+    name: 'Wireless Gaming Mouse',
+    price: 59.99,
+    brand: 'ASUS',
+    category: 'electronics',
+    description: 'Ergonomic wireless gaming mouse with customizable buttons',
+    healthTags: [],
+    diabeticFriendly: false,
+    image: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=400&h=400&fit=crop'
   }
 ];
 
@@ -253,19 +287,18 @@ Current user preferences: ${JSON.stringify(userMemory)}`;
       ];
 
       console.log('Messages to send to Groq:', messages.length);
-      console.log('Calling Groq API with model: llama3-groq-70b-8192-tool-use-preview');
+      console.log('Calling Groq API with model: llama-3.3-70b-versatile');
 
       // Call Groq API with function calling
       const completion = await groq.chat.completions.create({
         messages,
-        model: 'gemma2-9b-it', // Use tool-capable model that definitely supports function calling
+        model: 'llama-3.3-70b-versatile', // Use tool-capable model that definitely supports function calling
         tools: FUNCTION_DEFINITIONS.map(func => ({
           type: 'function',
           function: func
         })),
         tool_choice: 'auto',
         temperature: 0.7,
-        max_tokens: 1024
       });
 
       const response = completion.choices[0].message;
@@ -277,7 +310,21 @@ Current user preferences: ${JSON.stringify(userMemory)}`;
       if (response.tool_calls && response.tool_calls.length > 0) {
         const toolCall = response.tool_calls[0];
         const functionName = toolCall.function.name;
-        const functionArgs = JSON.parse(toolCall.function.arguments);
+        
+        let functionArgs;
+        try {
+          functionArgs = JSON.parse(toolCall.function.arguments);
+        } catch (parseError) {
+          console.error('Function arguments parsing error:', parseError);
+          console.error('Raw arguments:', toolCall.function.arguments);
+          
+          // Fallback response when function parsing fails
+          return res.json({
+            success: true,
+            message: `I understand you want to ${functionName.replace(/([A-Z])/g, ' $1').toLowerCase()}, but I had trouble processing the request. Could you please try again with more specific details?`,
+            fallback: true
+          });
+        }
 
         console.log('Function call detected:', { functionName, functionArgs });
 
@@ -540,6 +587,7 @@ Current user preferences: ${JSON.stringify(userMemory)}`;
           quantity,
           total: product.price * quantity,
           image: product.image || null,
+          brand: product.brand || 'Demo Brand',
           category: product.category
         });
       }
