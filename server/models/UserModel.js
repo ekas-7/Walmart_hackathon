@@ -53,6 +53,9 @@ const userSchema = new mongoose.Schema({
         type: Number,
         required: true,
       },
+      discountedPrice: {
+        type: Number,
+      },
       quantity: {
         type: Number,
         default: 1,
@@ -63,6 +66,9 @@ const userSchema = new mongoose.Schema({
         required: true,
       },
       image: {
+        type: String,
+      },
+      brand: {
         type: String,
       },
       category: {

@@ -233,7 +233,10 @@ const addToCart = async (req, res) => {
 
 const updateCartQuantity = async (req, res) => {
   try {
-    const { productId, quantity, userId } = req.body;
+    const { productId, quantity } = req.body;
+    const userId = req.user?.id || req.body.userId;
+
+    console.log('Update cart quantity request:', { productId, quantity, userId });
 
     if (!productId || !userId) {
       return res.status(400).json({ success: false, message: 'Product ID and User ID are required' });
@@ -244,19 +247,20 @@ const updateCartQuantity = async (req, res) => {
     }
 
     const user = await User.findById(userId);
-    const product = await Product.findById(productId);
 
-    if (!user || !product) {
-      return res.status(404).json({ success: false, message: 'User or Product not found' });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    const cartItem = user.cart.find(item => item.productId.toString() === productId);
+    // For demo products, search by string productId
+    const cartItem = user.cart.find(item => item.productId === productId);
 
     if (!cartItem) {
       return res.status(404).json({ success: false, message: 'Product not in cart' });
     }
 
     cartItem.quantity = quantity;
+    cartItem.total = cartItem.price * quantity; // Update total
     await user.save();
 
     res.status(200).json({
@@ -275,7 +279,10 @@ const updateCartQuantity = async (req, res) => {
 
 const removeFromCart = async (req, res) => {
   try {
-    const { productId, userId } = req.body;
+    const { productId } = req.body;
+    const userId = req.user?.id || req.body.userId;
+
+    console.log('Remove from cart request:', { productId, userId });
 
     if (!productId || !userId) {
       return res.status(400).json({ success: false, message: 'Product ID and User ID are required' });
@@ -289,8 +296,9 @@ const removeFromCart = async (req, res) => {
 
     const initialCartLength = user.cart.length;
 
+    // For demo products, search by string productId
     user.cart = user.cart.filter(
-      item => item.productId.toString() !== productId
+      item => item.productId !== productId
     );
 
     if (user.cart.length === initialCartLength) {
@@ -615,21 +623,54 @@ const getUserProfile = async (req, res) => {
 
 const getCart = async (req, res) => {
   try {
-    const userId = req.body.userId; // Set by auth middleware
+    // Use req.user.id (set by auth middleware) for both GET and POST requests
+    const userId = req.user?.id || req.body.userId;
 
-    const user = await User.findById(userId).populate({
-      path: 'cart.productId',
-      model: 'Product',
-      select: 'name price discountedPrice images brand stock'
-    });
+    console.log('=== GET CART DEBUG ===');
+    console.log('Auth headers:', req.headers.authorization);
+    console.log('req.user:', req.user);
+    console.log('req.body.userId:', req.body.userId);
+    console.log('Final userId:', userId);
+
+    if (!userId) {
+      console.log('ERROR: No userId found');
+      return res.status(401).json({ 
+        success: false, 
+        message: 'User ID not found in request - authentication failed' 
+      });
+    }
+
+    // For now, since we're using demo products with string IDs, we don't populate
+    // In production with real products, you'd use: .populate('cart.productId')
+    const user = await User.findById(userId);
 
     if (!user) {
+      console.log('ERROR: User not found in database:', userId);
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
+    console.log('User found, cart items count:', user.cart.length);
+
+    // Transform cart items to match expected frontend structure
+    const cartItems = user.cart.map(item => ({
+      _id: item._id,
+      productId: {
+        _id: item.productId,
+        name: item.productName,
+        price: item.price,
+        discountedPrice: item.discountedPrice || null,
+        images: item.image ? [item.image] : [],
+        brand: item.brand || 'Unknown',
+        stock: 999, // Demo stock value
+      },
+      quantity: item.quantity
+    }));
+
+    console.log('Returning cart items:', cartItems.length);
+
     res.status(200).json({ 
       success: true, 
-      cart: user.cart 
+      cart: cartItems 
     });
   } catch (error) {
     console.error('Get Cart Error:', error.message);
