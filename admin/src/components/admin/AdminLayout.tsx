@@ -13,7 +13,7 @@ export function AdminLayout({ chatbotCollapsed = true }: AdminLayoutProps) {
   return (
     <div className="min-h-screen bg-gradient-dashboard">
       <AdminSidebar 
-        isOpen={sidebarOpen} 
+        isOpen={!sidebarOpen} 
         onToggle={() => setSidebarOpen(!sidebarOpen)} 
       />
       
