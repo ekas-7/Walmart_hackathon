@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { AdminLayout } from "./components/admin/AdminLayout";
@@ -14,8 +14,24 @@ import { ChatbotSidebar } from "./components/chatbot/ChatbotSidebar";
 
 const queryClient = new QueryClient();
 
+// Component to conditionally render chatbot
+function ConditionalChatbot({ chatbotCollapsed, onToggle }: { chatbotCollapsed: boolean; onToggle: () => void }) {
+  const location = useLocation();
+  
+  if (location.pathname.startsWith('/admin')) {
+    return (
+      <ChatbotSidebar 
+        isCollapsed={chatbotCollapsed}
+        onToggle={onToggle}
+      />
+    );
+  }
+  
+  return null;
+}
+
 const App = () => {
-  const [chatbotCollapsed, setChatbotCollapsed] = useState(true);
+  const [chatbotCollapsed, setChatbotCollapsed] = useState(false); // Start expanded so it's visible
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -38,12 +54,10 @@ const App = () => {
           </Routes>
           
           {/* Global AI Chatbot Sidebar - only show on admin routes */}
-          {window.location.pathname.startsWith('/admin') && (
-            <ChatbotSidebar 
-              isCollapsed={chatbotCollapsed}
-              onToggle={() => setChatbotCollapsed(!chatbotCollapsed)}
-            />
-          )}
+          <ConditionalChatbot 
+            chatbotCollapsed={chatbotCollapsed}
+            onToggle={() => setChatbotCollapsed(!chatbotCollapsed)}
+          />
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
