@@ -635,26 +635,16 @@ const getUserProfile = async (req, res) => {
 
 const getCart = async (req, res) => {
   try {
-    // Use req.user.id (set by auth middleware) for both GET and POST requests
-    const userId = req.user?.id || req.body.userId;
+    const userId = req.body.userId; // Set by auth middleware
 
-    console.log('=== GET CART DEBUG ===');
-    console.log('Auth headers:', req.headers.authorization);
-    console.log('req.user:', req.user);
-    console.log('req.body.userId:', req.body.userId);
-    console.log('Final userId:', userId);
+    // console.log("userId:", userId);
 
-    if (!userId) {
-      console.log('ERROR: No userId found');
-      return res.status(401).json({ 
-        success: false, 
-        message: 'User ID not found in request - authentication failed' 
-      });
-    }
+    const user = await User.findById(userId).populate({
+      path: 'cart.productId',
+      model: 'Product',
+      select: 'name price discountedPrice images brand stock'
+    });
 
-    // For now, since we're using demo products with string IDs, we don't populate
-    // In production with real products, you'd use: .populate('cart.productId')
-    const user = await User.findById(userId);
 
     if (!user) {
       console.log('ERROR: User not found in database:', userId);
