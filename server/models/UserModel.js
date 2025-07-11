@@ -42,7 +42,7 @@ const userSchema = new mongoose.Schema({
   cart: [
     {
       productId: {
-        type: String, // Using String for demo product IDs
+        type: mongoose.Schema.Types.ObjectId, // Using String for demo product IDs
         required: true,
       },
       productName: {
