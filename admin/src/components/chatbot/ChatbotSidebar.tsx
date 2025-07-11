@@ -99,7 +99,8 @@ export function ChatbotSidebar({ isCollapsed, onToggle }: ChatbotSidebarProps) {
   return (
     <div
       className={cn(
-        "fixed left-0 top-0 h-full bg-card border-r border-border transition-all duration-300 z-40 flex flex-col",
+        "fixed top-0 h-full bg-card border-r border-border transition-all duration-300 z-30 flex flex-col",
+        "lg:left-64 left-16", // Position to the right of admin sidebar
         isCollapsed ? "w-16" : "w-80"
       )}
     >
