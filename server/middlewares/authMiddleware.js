@@ -60,8 +60,10 @@ export const authenticateUser = async (req, res, next) => {
 export const authenticateAdmin = async (req, res, next) => {
   try {
     // Get token from headers (Bearer token format)
-    let token = req.headers.authorization;
+    // console.log("Admin auth middleware triggered", req.body);
     
+    let token = req.headers.authorization;
+
     if (token && token.startsWith('Bearer ')) {
       token = token.slice(7); // Remove 'Bearer ' prefix
     } else {
@@ -88,6 +90,9 @@ export const authenticateAdmin = async (req, res, next) => {
         message: 'Unauthorized: User not found' 
       });
     }
+
+    // console.log('User role:', user);
+    
     
     if (user.role !== 'admin') {
       return res.status(403).json({ 
