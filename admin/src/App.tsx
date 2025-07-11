@@ -15,7 +15,7 @@ import { ChatbotSidebar } from "./components/chatbot/ChatbotSidebar";
 const queryClient = new QueryClient();
 
 const App = () => {
-  const [chatbotCollapsed, setChatbotCollapsed] = useState(false);
+  const [chatbotCollapsed, setChatbotCollapsed] = useState(true);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -23,35 +23,27 @@ const App = () => {
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <div className="flex min-h-screen">
-            {/* AI Chatbot Sidebar */}
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/admin" element={<AdminLayout chatbotCollapsed={chatbotCollapsed} />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="chatbot" element={<ChatbotMonitor />} />
+              <Route path="database" element={<DatabaseOperations />} />
+              <Route path="users" element={<AdminDashboard />} />
+              <Route path="ai" element={<AdminDashboard />} />
+              <Route path="business" element={<AdminDashboard />} />
+              <Route path="settings" element={<AdminDashboard />} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+          
+          {/* Global AI Chatbot Sidebar - only show on admin routes */}
+          {window.location.pathname.startsWith('/admin') && (
             <ChatbotSidebar 
               isCollapsed={chatbotCollapsed}
               onToggle={() => setChatbotCollapsed(!chatbotCollapsed)}
             />
-            
-            {/* Main Content */}
-            <div 
-              className={`flex-1 transition-all duration-300 ${
-                chatbotCollapsed ? 'ml-16' : 'ml-80'
-              }`}
-            >
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<AdminDashboard />} />
-                  <Route path="chatbot" element={<ChatbotMonitor />} />
-                  <Route path="database" element={<DatabaseOperations />} />
-                  <Route path="users" element={<AdminDashboard />} />
-                  <Route path="ai" element={<AdminDashboard />} />
-                  <Route path="business" element={<AdminDashboard />} />
-                  <Route path="settings" element={<AdminDashboard />} />
-                </Route>
-                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </div>
-          </div>
+          )}
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
