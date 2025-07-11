@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Bot, User, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { Send, Bot, User, ChevronLeft, ChevronRight, Loader2, Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useChatbot } from "@/hooks/useChatbot";
+import { useVoiceRecognition } from "@/hooks/useVoiceRecognition";
 
 interface Message {
   id: string;
@@ -32,6 +33,7 @@ export function ChatbotSidebar({ isCollapsed, onToggle }: ChatbotSidebarProps) {
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { sendMessage } = useChatbot();
+  const { transcript, isListening, isSupported, startListening, stopListening, toggleListening } = useVoiceRecognition({ onResult: () => {} });
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -40,6 +42,12 @@ export function ChatbotSidebar({ isCollapsed, onToggle }: ChatbotSidebarProps) {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  useEffect(() => {
+    if (transcript && transcript !== input) {
+      setInput(transcript);
+    }
+  }, [transcript]);
 
   const handleSendMessage = async () => {
     if (!input.trim() || isLoading) return;
@@ -187,7 +195,7 @@ export function ChatbotSidebar({ isCollapsed, onToggle }: ChatbotSidebarProps) {
 
           {/* Input */}
           <div className="p-4 border-t border-border">
-            <div className="flex gap-2">
+            <div className="flex gap-2 items-center">
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -204,7 +212,24 @@ export function ChatbotSidebar({ isCollapsed, onToggle }: ChatbotSidebarProps) {
               >
                 <Send className="w-4 h-4" />
               </Button>
+              {isSupported && (
+                <Button
+                  onClick={isListening ? stopListening : startListening}
+                  size="icon"
+                  variant={isListening ? "default" : "outline"}
+                  className="flex-shrink-0"
+                  title={isListening ? "Stop voice input" : "Start voice input"}
+                  disabled={isLoading}
+                >
+                  {isListening ? <MicOff className="w-4 h-4 text-red-500" /> : <Mic className="w-4 h-4" />}
+                </Button>
+              )}
             </div>
+            {isListening && (
+              <div className="mt-2 text-xs text-muted-foreground flex items-center gap-2">
+                <Loader2 className="w-3 h-3 animate-spin" /> Listening...
+              </div>
+            )}
           </div>
         </>
       )}
