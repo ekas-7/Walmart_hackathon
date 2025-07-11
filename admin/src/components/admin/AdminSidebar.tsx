@@ -58,12 +58,13 @@ export function AdminSidebar({ isOpen, onToggle }: AdminSidebarProps) {
         className={cn(
           "fixed left-0 top-0 z-50 h-full bg-card border-r border-border transition-all duration-300",
           "flex flex-col shadow-elegant",
-          isOpen ? "w-64" : "w-16 lg:w-64"
+          // Dock behavior: collapsed by default, expanded when opened
+          isOpen ? "w-64" : "w-16"
         )}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border">
-          <div className={cn("flex items-center gap-3", !isOpen && "lg:flex hidden")}>
+          <div className={cn("flex items-center gap-3", !isOpen && "hidden")}>
             <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
               <Star className="w-5 h-5 text-primary-foreground" />
             </div>
@@ -77,7 +78,7 @@ export function AdminSidebar({ isOpen, onToggle }: AdminSidebarProps) {
             variant="ghost"
             size="icon"
             onClick={onToggle}
-            className="lg:hidden"
+            className="flex-shrink-0"
           >
             {isOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </Button>
@@ -97,13 +98,13 @@ export function AdminSidebar({ isOpen, onToggle }: AdminSidebarProps) {
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200",
                   "hover:bg-accent hover:text-accent-foreground",
                   active && "bg-primary text-primary-foreground shadow-md",
-                  !isOpen && "lg:justify-start justify-center"
+                  !isOpen && "justify-center"
                 )}
               >
                 <Icon className="w-5 h-5 flex-shrink-0" />
                 <span className={cn(
                   "font-medium",
-                  !isOpen && "lg:block hidden"
+                  !isOpen && "hidden"
                 )}>
                   {item.label}
                 </span>
@@ -119,7 +120,7 @@ export function AdminSidebar({ isOpen, onToggle }: AdminSidebarProps) {
         <div className="p-4 border-t border-border">
           <div className={cn(
             "flex items-center gap-3 px-3 py-2 rounded-lg bg-success/10",
-            !isOpen && "lg:flex hidden"
+            !isOpen && "hidden"
           )}>
             <Activity className="w-4 h-4 text-success animate-pulse" />
             <div className="flex-1 min-w-0">

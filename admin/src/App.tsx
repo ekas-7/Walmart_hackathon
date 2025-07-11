@@ -15,25 +15,17 @@ import { ChatbotSidebar } from "./components/chatbot/ChatbotSidebar";
 const queryClient = new QueryClient();
 
 // Component to conditionally render chatbot
-function ConditionalChatbot({ sidebarOpen }: { sidebarOpen: boolean }) {
+function ConditionalChatbot() {
   const location = useLocation();
   
   if (location.pathname.startsWith('/admin')) {
-    return (
-      <ChatbotSidebar 
-        isCollapsed={false} // Always expanded
-        onToggle={() => {}} // No toggle functionality
-        adminSidebarOpen={sidebarOpen} // Pass admin sidebar state
-      />
-    );
+    return <ChatbotSidebar />;
   }
   
   return null;
 }
 
 const App = () => {
-  const [adminSidebarOpen, setAdminSidebarOpen] = useState(false);
-
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -42,12 +34,7 @@ const App = () => {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/admin" element={
-              <AdminLayout 
-                sidebarOpen={adminSidebarOpen}
-                onSidebarToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
-              />
-            }>
+            <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
               <Route path="chatbot" element={<ChatbotMonitor />} />
               <Route path="database" element={<DatabaseOperations />} />
@@ -59,10 +46,8 @@ const App = () => {
             <Route path="*" element={<NotFound />} />
           </Routes>
           
-          {/* Global AI Chatbot Sidebar - only show on admin routes */}
-          <ConditionalChatbot 
-            sidebarOpen={adminSidebarOpen}
-          />
+          {/* Permanent AI Chatbot Sidebar - always visible on admin routes */}
+          <ConditionalChatbot />
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
