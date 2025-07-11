@@ -120,6 +120,9 @@ const placeOrder = async (req, res) => {
       paymentInfo
     } = req.body;
 
+    console.log("Placing order for user:", userId);
+    
+
     if (!orders || orders.length === 0)
       return res.status(400).json({ message: 'No order items provided' });
 
