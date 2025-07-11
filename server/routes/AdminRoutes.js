@@ -8,8 +8,8 @@ import { authenticateAdmin } from '../middlewares/authMiddleware.js';
 const adminRouter = express.Router();
 
 // Product management routes
-adminRouter.post('/add-product', authenticateAdmin, upload.array('images', 5), addProduct);
-adminRouter.put('/update-product/:id', authenticateAdmin, upload.array('images', 5), updateProduct);
+adminRouter.post('/add-product', upload.array('images', 5), authenticateAdmin, addProduct);
+adminRouter.put('/update-product/:id', upload.array('images', 5),authenticateAdmin,updateProduct);
 adminRouter.delete('/delete-product/:id', authenticateAdmin, deleteProduct);
 adminRouter.get('/products', authenticateAdmin, getAllProducts);
 
