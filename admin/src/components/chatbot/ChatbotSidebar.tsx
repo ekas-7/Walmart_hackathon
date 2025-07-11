@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Bot, User, ChevronLeft, ChevronRight, Loader2, Mic, MicOff } from "lucide-react";
+import { Send, Bot, User, Loader2, Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -15,13 +15,7 @@ interface Message {
   toolCalls?: any[];
 }
 
-interface ChatbotSidebarProps {
-  isCollapsed: boolean;
-  onToggle: () => void;
-  adminSidebarOpen?: boolean;
-}
-
-export function ChatbotSidebar({ isCollapsed, onToggle, adminSidebarOpen = false }: ChatbotSidebarProps) {
+export function ChatbotSidebar() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -97,25 +91,15 @@ export function ChatbotSidebar({ isCollapsed, onToggle, adminSidebarOpen = false
     }
   };
 
-  // Calculate position based on admin sidebar state
-  const getLeftPosition = () => {
-    if (adminSidebarOpen) {
-      return 'left-64'; // Always 256px when admin sidebar is open
-    } else {
-      return 'left-16 lg:left-64'; // 64px mobile, 256px desktop when admin sidebar is collapsed
-    }
-  };
-
   return (
     <div
       className={cn(
-        "fixed top-0 h-full bg-card border-r border-border transition-all duration-300 z-40 flex flex-col shadow-lg",
-        getLeftPosition(),
-        "w-80" // Always expanded (320px)
+        "fixed top-0 right-0 h-full bg-card border-l border-border transition-all duration-300 z-40 flex flex-col shadow-lg",
+        "w-80" // Always expanded (320px), permanently on the right
       )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border">
+      <div className="flex items-center p-4 border-b border-border">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
             <Bot className="w-5 h-5 text-primary-foreground" />

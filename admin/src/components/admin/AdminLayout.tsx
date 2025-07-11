@@ -3,40 +3,24 @@ import { Outlet } from "react-router-dom";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
 
-interface AdminLayoutProps {
-  chatbotCollapsed?: boolean;
-  sidebarOpen?: boolean;
-  onSidebarToggle?: () => void;
-}
-
-export function AdminLayout({ chatbotCollapsed = false, sidebarOpen: externalSidebarOpen, onSidebarToggle }: AdminLayoutProps) {
-  const [internalSidebarOpen, setInternalSidebarOpen] = useState(false);
-  
-  // Use external state if provided, otherwise use internal state
-  const sidebarOpen = externalSidebarOpen !== undefined ? externalSidebarOpen : internalSidebarOpen;
-  const handleSidebarToggle = onSidebarToggle || (() => setInternalSidebarOpen(!internalSidebarOpen));
-
-  // Calculate margins based on AdminSidebar state (ignore chatbot collapsed state for now)
-  const getMainContentMargin = () => {
-    if (sidebarOpen) {
-      // AdminSidebar is expanded (w-64 = 256px always) + ChatbotSidebar (w-80 = 320px)
-      return 'ml-96 lg:ml-[36rem]'; // 384px mobile, 576px desktop
-    } else {
-      // AdminSidebar is collapsed (w-16 mobile, w-64 desktop) + ChatbotSidebar (w-80 = 320px)
-      return 'ml-96 lg:ml-[36rem]'; // 384px mobile, 576px desktop (same because admin sidebar is still 64px on lg)
-    }
-  };
+export function AdminLayout() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-gradient-dashboard">
+      {/* AdminSidebar as dock - dockable/collapsible */}
       <AdminSidebar 
         isOpen={sidebarOpen} 
-        onToggle={handleSidebarToggle} 
+        onToggle={() => setSidebarOpen(!sidebarOpen)} 
       />
       
-      {/* Main content - adjusted for both admin sidebar and chatbot sidebar */}
-      <div className={`w-full transition-all duration-300 ${getMainContentMargin()}`}>
-        <AdminHeader onMenuClick={handleSidebarToggle} />
+      {/* Main content - with permanent chatbot sidebar space reserved (mr-80 = 320px) */}
+      <div className={`w-full transition-all duration-300 mr-80 ${
+        sidebarOpen 
+          ? 'ml-64' // Admin expanded (256px)
+          : 'ml-16' // Admin collapsed (64px)
+      }`}>
+        <AdminHeader onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
         
         <main className="p-6">
           <Outlet />
