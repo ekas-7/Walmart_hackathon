@@ -18,9 +18,10 @@ interface Message {
 interface ChatbotSidebarProps {
   isCollapsed: boolean;
   onToggle: () => void;
+  adminSidebarOpen?: boolean;
 }
 
-export function ChatbotSidebar({ isCollapsed, onToggle }: ChatbotSidebarProps) {
+export function ChatbotSidebar({ isCollapsed, onToggle, adminSidebarOpen = false }: ChatbotSidebarProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -96,46 +97,38 @@ export function ChatbotSidebar({ isCollapsed, onToggle }: ChatbotSidebarProps) {
     }
   };
 
+  // Calculate position based on admin sidebar state
+  const getLeftPosition = () => {
+    if (adminSidebarOpen) {
+      return 'left-64'; // Always 256px when admin sidebar is open
+    } else {
+      return 'left-16 lg:left-64'; // 64px mobile, 256px desktop when admin sidebar is collapsed
+    }
+  };
+
   return (
     <div
       className={cn(
         "fixed top-0 h-full bg-card border-r border-border transition-all duration-300 z-40 flex flex-col shadow-lg",
-        "left-16 lg:left-64", // Position to the right of admin sidebar (corrected order)
-        isCollapsed ? "w-16" : "w-80"
+        getLeftPosition(),
+        "w-80" // Always expanded (320px)
       )}
     >
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
-        <div className={cn("flex items-center gap-3", isCollapsed && "justify-center")}>
+        <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
             <Bot className="w-5 h-5 text-primary-foreground" />
           </div>
-          {!isCollapsed && (
-            <div>
-              <h2 className="text-lg font-bold text-foreground">AI Assistant</h2>
-              <p className="text-xs text-muted-foreground">Always here to help</p>
-            </div>
-          )}
+          <div>
+            <h2 className="text-lg font-bold text-foreground">AI Assistant</h2>
+            <p className="text-xs text-muted-foreground">Always here to help</p>
+          </div>
         </div>
-        
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onToggle}
-          className="flex-shrink-0"
-        >
-          {isCollapsed ? (
-            <ChevronRight className="w-4 h-4" />
-          ) : (
-            <ChevronLeft className="w-4 h-4" />
-          )}
-        </Button>
       </div>
 
-      {!isCollapsed && (
-        <>
-          {/* Messages */}
-          <ScrollArea className="flex-1 p-4">
+      {/* Messages */}
+      <ScrollArea className="flex-1 p-4">
             <div className="space-y-4">
               {messages.map((message) => (
                 <div
@@ -232,22 +225,6 @@ export function ChatbotSidebar({ isCollapsed, onToggle }: ChatbotSidebarProps) {
               </div>
             )}
           </div>
-        </>
-      )}
-
-      {isCollapsed && (
-        <div className="flex flex-col items-center gap-4 p-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggle}
-            className="w-12 h-12"
-            title="Open AI Assistant"
-          >
-            <Bot className="w-6 h-6" />
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

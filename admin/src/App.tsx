@@ -15,14 +15,15 @@ import { ChatbotSidebar } from "./components/chatbot/ChatbotSidebar";
 const queryClient = new QueryClient();
 
 // Component to conditionally render chatbot
-function ConditionalChatbot({ chatbotCollapsed, onToggle }: { chatbotCollapsed: boolean; onToggle: () => void }) {
+function ConditionalChatbot({ sidebarOpen }: { sidebarOpen: boolean }) {
   const location = useLocation();
   
   if (location.pathname.startsWith('/admin')) {
     return (
       <ChatbotSidebar 
-        isCollapsed={chatbotCollapsed}
-        onToggle={onToggle}
+        isCollapsed={false} // Always expanded
+        onToggle={() => {}} // No toggle functionality
+        adminSidebarOpen={sidebarOpen} // Pass admin sidebar state
       />
     );
   }
@@ -31,7 +32,7 @@ function ConditionalChatbot({ chatbotCollapsed, onToggle }: { chatbotCollapsed: 
 }
 
 const App = () => {
-  const [chatbotCollapsed, setChatbotCollapsed] = useState(false); // Start expanded so it's visible
+  const [adminSidebarOpen, setAdminSidebarOpen] = useState(false);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -41,7 +42,12 @@ const App = () => {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/admin" element={<AdminLayout chatbotCollapsed={chatbotCollapsed} />}>
+            <Route path="/admin" element={
+              <AdminLayout 
+                sidebarOpen={adminSidebarOpen}
+                onSidebarToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
+              />
+            }>
               <Route index element={<AdminDashboard />} />
               <Route path="chatbot" element={<ChatbotMonitor />} />
               <Route path="database" element={<DatabaseOperations />} />
@@ -55,8 +61,7 @@ const App = () => {
           
           {/* Global AI Chatbot Sidebar - only show on admin routes */}
           <ConditionalChatbot 
-            chatbotCollapsed={chatbotCollapsed}
-            onToggle={() => setChatbotCollapsed(!chatbotCollapsed)}
+            sidebarOpen={adminSidebarOpen}
           />
         </BrowserRouter>
       </TooltipProvider>
