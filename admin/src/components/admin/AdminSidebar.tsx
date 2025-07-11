@@ -63,15 +63,14 @@ export function AdminSidebar({ isOpen, onToggle }: AdminSidebarProps) {
         )}
       >
         {/* Header */}
-        <div className={cn(
-          "flex items-center border-b border-border transition-all duration-300",
-          isOpen ? "justify-between p-4" : "justify-center py-4 px-2 group-hover:justify-between group-hover:p-4"
-        )}>
-          <div className={cn("flex items-center gap-3", !isOpen && "lg:hidden group-hover:flex")}>
-            <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
-              <Star className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <div className={cn("transition-all duration-300", !isOpen && "opacity-0 group-hover:opacity-100")}>
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <div className={cn("flex items-center gap-3", !isOpen && "hidden")}>
+            <img
+              src="/walmart.png"
+              alt="Walmart Logo"
+              className="w-8 h-8 rounded-lg object-cover"
+            />
+            <div>
               <h2 className="text-lg font-bold text-foreground">Walmart AI</h2>
               <p className="text-xs text-muted-foreground">Admin Panel</p>
             </div>
