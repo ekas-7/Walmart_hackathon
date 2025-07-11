@@ -10,7 +10,7 @@ import { AdminLayout } from "./components/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ChatbotMonitor from "./pages/admin/ChatbotMonitor";
 import DatabaseOperations from "./pages/admin/DatabaseOperations";
-import { ChatbotSidebar } from "./components/chatbot/ChatbotSidebar";
+import { FloatingChatbot } from "./components/chatbot/FloatingChatbot";
 
 const queryClient = new QueryClient();
 
@@ -19,7 +19,7 @@ function ConditionalChatbot() {
   const location = useLocation();
   
   if (location.pathname.startsWith('/admin')) {
-    return <ChatbotSidebar />;
+    return <FloatingChatbot />;
   }
   
   return null;

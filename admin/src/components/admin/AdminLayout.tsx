@@ -14,8 +14,8 @@ export function AdminLayout() {
         onToggle={() => setSidebarOpen(!sidebarOpen)} 
       />
       
-      {/* Main content - with permanent chatbot sidebar space reserved (mr-80 = 320px) */}
-      <div className={`w-full transition-all duration-300 mr-80 ${
+      {/* Main content - responsive margin based on admin sidebar only */}
+      <div className={`w-full transition-all duration-300 ${
         sidebarOpen 
           ? 'ml-64' // Admin expanded (256px)
           : 'ml-16' // Admin collapsed (64px)
