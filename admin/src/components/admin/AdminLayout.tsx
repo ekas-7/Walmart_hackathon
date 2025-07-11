@@ -7,21 +7,21 @@ interface AdminLayoutProps {
   chatbotCollapsed?: boolean;
 }
 
-export function AdminLayout({ chatbotCollapsed = true }: AdminLayoutProps) {
+export function AdminLayout({ chatbotCollapsed = false }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-gradient-dashboard">
       <AdminSidebar 
-        isOpen={!sidebarOpen} 
+        isOpen={sidebarOpen} 
         onToggle={() => setSidebarOpen(!sidebarOpen)} 
       />
       
       {/* Main content - adjusted for both admin sidebar and chatbot sidebar */}
       <div className={`w-full transition-all duration-300 ${
         chatbotCollapsed 
-          ? 'ml-20 lg:ml-80' // Admin (16+64px) + Chatbot collapsed (16+16px) 
-          : 'ml-24 lg:ml-96' // Admin (16+64px) + Chatbot expanded (16+80px)
+          ? 'ml-32 lg:ml-80' // Admin (64px) + Chatbot collapsed (64px) = 128px mobile, Admin (256px) + Chatbot (64px) = 320px desktop
+          : 'ml-96 lg:ml-[36rem]' // Admin (64px) + Chatbot expanded (320px) = 384px mobile, Admin (256px) + Chatbot (320px) = 576px desktop
       }`}>
         <AdminHeader onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
         
