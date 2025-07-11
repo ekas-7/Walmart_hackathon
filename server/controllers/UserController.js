@@ -196,7 +196,7 @@ const getSingleProduct = async (req, res) => {
 
 const addToCart = async (req, res) => {
   try {
-    const { productId, quantity, userId } = req.body;
+    const { productId, quantity = 1, userId } = req.body;
 
     const user = await User.findById(userId);
     const product = await Product.findById(productId);
@@ -205,14 +205,26 @@ const addToCart = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User or Product not found' });
     }
 
-    const cartItemIndex = user.cart.findIndex(item => item.productId.toString() === productId);
+    const cartItemIndex = user.cart.findIndex(
+      (item) => item.productId.toString() === productId
+    );
 
     if (cartItemIndex > -1) {
-      // Product already in cart – update quantity
-      user.cart[cartItemIndex].quantity += quantity || 1;
+      // If product already in cart, update quantity and total
+      user.cart[cartItemIndex].quantity = quantity;
+      user.cart[cartItemIndex].total =
+        user.cart[cartItemIndex].price * user.cart[cartItemIndex].quantity;
     } else {
-      // Product not in cart – push new item
-      user.cart.push({ productId, quantity: quantity || 1 });
+      // Add new product to cart
+      user.cart.push({
+        productId: product._id.toString(),
+        productName: product.name,
+        price: product.price,
+        quantity: quantity,
+        total: product.price * quantity,
+        image: product.image,
+        category: product.category,
+      });
     }
 
     await user.save();
@@ -223,7 +235,7 @@ const addToCart = async (req, res) => {
       cart: user.cart,
     });
   } catch (error) {
-    console.error('Error adding to cart:', error);
+    console.error('Error adding to cart:', error.message);
     res.status(500).json({
       success: false,
       message: error.message,
