@@ -629,11 +629,14 @@ const getCart = async (req, res) => {
   try {
     const userId = req.body.userId; // Set by auth middleware
 
+    // console.log("userId:", userId);
+
     const user = await User.findById(userId).populate({
       path: 'cart.productId',
       model: 'Product',
       select: 'name price discountedPrice images brand stock'
     });
+
 
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
