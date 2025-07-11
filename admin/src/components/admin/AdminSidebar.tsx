@@ -57,18 +57,21 @@ export function AdminSidebar({ isOpen, onToggle }: AdminSidebarProps) {
       <aside
         className={cn(
           "fixed left-0 top-0 z-50 h-full bg-card border-r border-border transition-all duration-300",
-          "flex flex-col shadow-elegant",
+          "flex flex-col shadow-elegant group",
           // Dock behavior: collapsed by default, expanded when opened
-          isOpen ? "w-64" : "w-16"
+          isOpen ? "w-64" : "w-16 hover:w-64"
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <div className={cn("flex items-center gap-3", !isOpen && "hidden")}>
+        <div className={cn(
+          "flex items-center border-b border-border transition-all duration-300",
+          isOpen ? "justify-between p-4" : "justify-center py-4 px-2 group-hover:justify-between group-hover:p-4"
+        )}>
+          <div className={cn("flex items-center gap-3", !isOpen && "lg:hidden group-hover:flex")}>
             <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
               <Star className="w-5 h-5 text-primary-foreground" />
             </div>
-            <div>
+            <div className={cn("transition-all duration-300", !isOpen && "opacity-0 group-hover:opacity-100")}>
               <h2 className="text-lg font-bold text-foreground">Walmart AI</h2>
               <p className="text-xs text-muted-foreground">Admin Panel</p>
             </div>
@@ -78,14 +81,20 @@ export function AdminSidebar({ isOpen, onToggle }: AdminSidebarProps) {
             variant="ghost"
             size="icon"
             onClick={onToggle}
-            className="flex-shrink-0"
+            className={cn(
+              "flex-shrink-0 transition-all duration-300",
+              !isOpen && "opacity-0 group-hover:opacity-100"
+            )}
           >
-            {isOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            <Menu className="w-4 h-4" />
           </Button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-4 space-y-2">
+        <nav className={cn(
+          "flex-1 space-y-2 transition-all duration-300",
+          isOpen ? "p-4" : "py-4 px-2 group-hover:p-4"
+        )}>
           {sidebarItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.path);
@@ -95,21 +104,27 @@ export function AdminSidebar({ isOpen, onToggle }: AdminSidebarProps) {
                 key={item.path}
                 to={item.path}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200",
+                  "flex items-center rounded-lg transition-all duration-200",
                   "hover:bg-accent hover:text-accent-foreground",
                   active && "bg-primary text-primary-foreground shadow-md",
-                  !isOpen && "justify-center"
+                  isOpen 
+                    ? "gap-3 px-3 py-2.5" 
+                    : "justify-center p-2.5 group-hover:justify-start group-hover:gap-3 group-hover:px-3"
                 )}
+                title={!isOpen ? item.label : undefined}
               >
                 <Icon className="w-5 h-5 flex-shrink-0" />
                 <span className={cn(
-                  "font-medium",
-                  !isOpen && "hidden"
+                  "font-medium transition-all duration-200",
+                  !isOpen && "hidden group-hover:block"
                 )}>
                   {item.label}
                 </span>
                 {active && (
-                  <div className="w-2 h-2 bg-secondary rounded-full ml-auto animate-pulse-glow" />
+                  <div className={cn(
+                    "w-2 h-2 bg-secondary rounded-full animate-pulse-glow transition-all duration-200",
+                    isOpen ? "ml-auto" : "hidden group-hover:block group-hover:ml-auto"
+                  )} />
                 )}
               </NavLink>
             );
@@ -117,13 +132,21 @@ export function AdminSidebar({ isOpen, onToggle }: AdminSidebarProps) {
         </nav>
 
         {/* Status Indicator */}
-        <div className="p-4 border-t border-border">
+        <div className={cn(
+          "border-t border-border transition-all duration-300",
+          isOpen ? "p-4" : "py-4 px-2 group-hover:p-4"
+        )}>
           <div className={cn(
-            "flex items-center gap-3 px-3 py-2 rounded-lg bg-success/10",
-            !isOpen && "hidden"
+            "flex items-center rounded-lg bg-success/10 transition-all duration-300",
+            isOpen 
+              ? "gap-3 px-3 py-2" 
+              : "justify-center p-2 group-hover:gap-3 group-hover:px-3"
           )}>
-            <Activity className="w-4 h-4 text-success animate-pulse" />
-            <div className="flex-1 min-w-0">
+            <Activity className="w-4 h-4 text-success animate-pulse flex-shrink-0" />
+            <div className={cn(
+              "flex-1 min-w-0 transition-all duration-300",
+              !isOpen && "hidden group-hover:block"
+            )}>
               <p className="text-sm font-medium text-success">System Online</p>
               <p className="text-xs text-muted-foreground">All services running</p>
             </div>
