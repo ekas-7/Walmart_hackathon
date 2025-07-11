@@ -9,10 +9,15 @@ const Index = () => {
       <div className="container mx-auto px-4 py-16">
         <div className="text-center mb-16">
           <div className="flex items-center justify-center gap-3 mb-6">
-            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center">
-              <Star className="w-7 h-7 text-primary-foreground" />
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center">
+              <img
+              src="/walmart.png"
+              alt="Walmart Logo"
+              className="w-12 h-12 object-contain rounded-2xl"
+              style={{ background: "transparent" }}
+              />
             </div>
-            <h1 className="text-5xl font-bold text-foreground">Walmart AI</h1>
+            <h1 className="text-5xl font-bold text-foreground">Wal-Koro AI</h1>
           </div>
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
             Advanced AI Chatbot Analytics Dashboard for E-commerce Operations
