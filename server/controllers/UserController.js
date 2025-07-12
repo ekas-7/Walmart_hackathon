@@ -1,61 +1,66 @@
-import Product from '../models/ProductModel.js';
-import User from '../models/UserModel.js';
-import bcrypt from 'bcryptjs';
-import Order from '../models/OrderModel.js';
+import Product from "../models/ProductModel.js";
+import User from "../models/UserModel.js";
+import bcrypt from "bcryptjs";
+import Order from "../models/OrderModel.js";
 
 const getAllProducts = async (req, res) => {
   try {
-    const { search, category, minPrice, maxPrice, sort, page = 1, limit = 20 } = req.query;
-    
-    
+    const {
+      search,
+      category,
+      minPrice,
+      maxPrice,
+      sort,
+      page = 1,
+      limit = 20,
+    } = req.query;
+
     let filter = {};
-    
+
     if (search) {
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { brand: { $regex: search, $options: 'i' } },
-        { category: { $regex: search, $options: 'i' } }
+        { name: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } },
+        { brand: { $regex: search, $options: "i" } },
+        { category: { $regex: search, $options: "i" } },
       ];
     }
-    
+
     if (category) {
-      filter.category = { $regex: category, $options: 'i' };
+      filter.category = { $regex: category, $options: "i" };
     }
-    
+
     if (minPrice || maxPrice) {
       filter.price = {};
       if (minPrice) filter.price.$gte = parseFloat(minPrice);
       if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
     }
 
-    
-    let sortOption = { createdAt: -1 }; 
+    let sortOption = { createdAt: -1 };
     if (sort) {
       switch (sort) {
-        case 'price_asc':
+        case "price_asc":
           sortOption = { price: 1 };
           break;
-        case 'price_desc':
+        case "price_desc":
           sortOption = { price: -1 };
           break;
-        case 'rating':
+        case "rating":
           sortOption = { ratings: -1 };
           break;
-        case 'name':
+        case "name":
           sortOption = { name: 1 };
           break;
       }
     }
 
-    
     const skip = (parseInt(page) - 1) * parseInt(limit);
-    
+
     const products = await Product.find(filter)
       .sort(sortOption)
       .skip(skip)
       .limit(parseInt(limit));
-      
+
     const totalProducts = await Product.countDocuments(filter);
     const totalPages = Math.ceil(totalProducts / parseInt(limit));
 
@@ -65,10 +70,10 @@ const getAllProducts = async (req, res) => {
       totalProducts,
       totalPages,
       currentPage: parseInt(page),
-      products
+      products,
     });
   } catch (error) {
-    console.error('Get All Products Error:', error.message);
+    console.error("Get All Products Error:", error.message);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -78,31 +83,25 @@ const getAllProducts = async (req, res) => {
 
 const updateUserProfile = async (req, res) => {
   try {
-    const {
-      name,
-      phone,
-      address,
-      password,
-      userId
-    } = req.body;
+    const { name, phone, address, password, userId } = req.body;
 
-    const user = await User.findById(userId).select('+password');
-    if (!user) return res.status(404).json({ message: 'User not found' });
+    const user = await User.findById(userId).select("+password");
+    if (!user) return res.status(404).json({ message: "User not found" });
 
-    
     if (name) user.name = name;
     if (phone) user.phone = phone;
     if (address) user.address = { ...user.address, ...address };
 
     if (password) {
       if (password.length < 6)
-        return res.status(400).json({ message: 'Password must be at least 6 characters' });
+        return res
+          .status(400)
+          .json({ message: "Password must be at least 6 characters" });
       user.password = await bcrypt.hash(password, 10);
     }
 
     await user.save();
-    res.status(200).json({ message: 'Profile updated successfully' });
-
+    res.status(200).json({ message: "Profile updated successfully" });
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -113,31 +112,25 @@ const updateUserProfile = async (req, res) => {
 
 const placeOrder = async (req, res) => {
   try {
-    const {
-      userId,
-      orders,
-      shippingInfo,
-      paymentInfo
-    } = req.body;
+    const { userId, orders, shippingInfo, paymentInfo } = req.body;
 
     console.log("Placing order for user:", userId);
-    
 
     if (!orders || orders.length === 0)
-      return res.status(400).json({ message: 'No order items provided' });
+      return res.status(400).json({ message: "No order items provided" });
 
-    
     let itemsPrice = 0;
 
     for (const item of orders) {
       const product = await Product.findById(item.product);
-      if (!product) return res.status(404).json({ message: 'Product not found' });
+      if (!product)
+        return res.status(404).json({ message: "Product not found" });
 
       itemsPrice += product.price * item.quantity;
     }
 
-    const taxPrice = +(0.18 * itemsPrice).toFixed(2); 
-    const shippingPrice = itemsPrice > 1000 ? 0 : 50; 
+    const taxPrice = +(0.18 * itemsPrice).toFixed(2);
+    const shippingPrice = itemsPrice > 1000 ? 0 : 50;
     const totalPrice = +(itemsPrice + taxPrice + shippingPrice).toFixed(2);
 
     const newOrder = new Order({
@@ -151,8 +144,8 @@ const placeOrder = async (req, res) => {
       totalPrice,
       paymentInfo: {
         ...paymentInfo,
-        paidAt: paymentInfo.status === 'paid' ? new Date() : null
-      }
+        paidAt: paymentInfo.status === "paid" ? new Date() : null,
+      },
     });
 
     await newOrder.save();
@@ -165,15 +158,14 @@ const placeOrder = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Order placed successfully',
+      message: "Order placed successfully",
       orderId: newOrder._id,
-      order: newOrder
+      order: newOrder,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
       message: error.message,
-
     });
   }
 };
@@ -182,10 +174,15 @@ const getSingleProduct = async (req, res) => {
   try {
     const productId = req.params.id;
 
-    const product = await Product.findById(productId).populate("reviews.user", "name");
+    const product = await Product.findById(productId).populate(
+      "reviews.user",
+      "name"
+    );
 
     if (!product) {
-      return res.status(404).json({ success: false, message: "Product not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Product not found" });
     }
 
     res.status(200).json({ success: true, product });
@@ -206,7 +203,9 @@ const addToCart = async (req, res) => {
     const product = await Product.findById(productId);
 
     if (!user || !product) {
-      return res.status(404).json({ success: false, message: 'User or Product not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User or Product not found" });
     }
 
     const cartItemIndex = user.cart.findIndex(
@@ -214,12 +213,10 @@ const addToCart = async (req, res) => {
     );
 
     if (cartItemIndex > -1) {
-      
       user.cart[cartItemIndex].quantity = quantity;
       user.cart[cartItemIndex].total =
         user.cart[cartItemIndex].price * user.cart[cartItemIndex].quantity;
     } else {
-      
       user.cart.push({
         productId: product._id.toString(),
         productName: product.name,
@@ -235,11 +232,11 @@ const addToCart = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Product added to cart',
+      message: "Product added to cart",
       cart: user.cart,
     });
   } catch (error) {
-    console.error('Error adding to cart:', error.message);
+    console.error("Error adding to cart:", error.message);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -252,40 +249,54 @@ const updateCartQuantity = async (req, res) => {
     const { productId, quantity } = req.body;
     const userId = req.user?.id || req.body.userId;
 
-    console.log('Update cart quantity request:', { productId, quantity, userId });
+    console.log("Update cart quantity request:", {
+      productId,
+      quantity,
+      userId,
+    });
 
     if (!productId || !userId) {
-      return res.status(400).json({ success: false, message: 'Product ID and User ID are required' });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message: "Product ID and User ID are required",
+        });
     }
 
     if (quantity < 1) {
-      return res.status(400).json({ success: false, message: 'Quantity must be at least 1' });
+      return res
+        .status(400)
+        .json({ success: false, message: "Quantity must be at least 1" });
     }
 
     const user = await User.findById(userId);
 
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
-    
-    const cartItem = user.cart.find(item => item.productId === productId);
+    const cartItem = user.cart.find((item) => item.productId === productId);
 
     if (!cartItem) {
-      return res.status(404).json({ success: false, message: 'Product not in cart' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Product not in cart" });
     }
 
     cartItem.quantity = quantity;
-    cartItem.total = cartItem.price * quantity; 
+    cartItem.total = cartItem.price * quantity;
     await user.save();
 
     res.status(200).json({
       success: true,
-      message: 'Cart updated successfully',
+      message: "Cart updated successfully",
       cart: user.cart,
     });
   } catch (error) {
-    console.error('Error updating cart quantity:', error);
+    console.error("Error updating cart quantity:", error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -298,41 +309,47 @@ const removeFromCart = async (req, res) => {
     const { productId } = req.body;
     const userId = req.user?.id || req.body.userId;
 
-    console.log('Remove from cart request:', { productId, userId });
+    console.log("Remove from cart request:", { productId, userId });
 
     if (!productId || !userId) {
-      return res.status(400).json({ success: false, message: 'Product ID and User ID are required' });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message: "Product ID and User ID are required",
+        });
     }
 
     const user = await User.findById(userId);
 
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
-
-    const initialCartLength = user.cart.length;
-
-    
-    user.cart = user.cart.filter(
-      item => item.productId !== productId
+    const result = await User.updateOne(
+      { _id: userId },
+      { $pull: { cart: { productId: productId } } }
     );
 
-    if (user.cart.length === initialCartLength) {
-      return res.status(404).json({ success: false, message: 'Product not found in cart' });
+    if (result.modifiedCount === 0) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Product not found in cart" });
     }
 
-    await user.save();
 
     res.status(200).json({
       success: true,
-      message: 'Product removed from cart',
+      message: "Product removed from cart",
       cart: user.cart,
     });
   } catch (error) {
-    console.error('Error removing item from cart:', error);
+    console.error("Error removing item from cart:", error);
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "An error occurred while removing the product from the cart.",
+      error: error.message,
     });
   }
 };
@@ -345,19 +362,29 @@ const addToWishlist = async (req, res) => {
     const product = await Product.findById(productId);
 
     if (!user || !product) {
-      return res.status(404).json({ success: false, message: 'User or Product not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User or Product not found" });
     }
 
     if (user.wishlist.includes(productId)) {
-      return res.status(400).json({ success: false, message: 'Product already in wishlist' });
+      return res
+        .status(400)
+        .json({ success: false, message: "Product already in wishlist" });
     }
 
     user.wishlist.push(productId);
     await user.save();
 
-    res.status(200).json({ success: true, message: 'Product added to wishlist', wishlist: user.wishlist });
+    res
+      .status(200)
+      .json({
+        success: true,
+        message: "Product added to wishlist",
+        wishlist: user.wishlist,
+      });
   } catch (error) {
-    console.error('Error adding to wishlist:', error);
+    console.error("Error adding to wishlist:", error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -372,20 +399,30 @@ const removeFromWishlist = async (req, res) => {
     const user = await User.findById(userId);
 
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
     const beforeLength = user.wishlist.length;
-    user.wishlist = user.wishlist.filter(id => id.toString() !== productId);
+    user.wishlist = user.wishlist.filter((id) => id.toString() !== productId);
 
     if (user.wishlist.length === beforeLength) {
-      return res.status(404).json({ success: false, message: 'Product not in wishlist' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Product not in wishlist" });
     }
 
     await user.save();
-    res.status(200).json({ success: true, message: 'Product removed from wishlist', wishlist: user.wishlist });
+    res
+      .status(200)
+      .json({
+        success: true,
+        message: "Product removed from wishlist",
+        wishlist: user.wishlist,
+      });
   } catch (error) {
-    console.error('Error removing from wishlist:', error);
+    console.error("Error removing from wishlist:", error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -395,21 +432,23 @@ const removeFromWishlist = async (req, res) => {
 
 const getWishlist = async (req, res) => {
   try {
-    const userId = req.body.userId; 
+    const userId = req.body.userId;
 
     const user = await User.findById(userId).populate({
-      path: 'wishlist',
-      model: 'Product',
-      select: 'name price discountedPrice images brand stock'
+      path: "wishlist",
+      model: "Product",
+      select: "name price discountedPrice images brand stock",
     });
 
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
     res.status(200).json({ success: true, wishlist: user.wishlist });
   } catch (error) {
-    console.error('Error getting wishlist:', error);
+    console.error("Error getting wishlist:", error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -419,19 +458,21 @@ const getWishlist = async (req, res) => {
 
 const getAllOrders = async (req, res) => {
   try {
-    const userId = req.body.userId; 
+    const userId = req.body.userId;
 
     const user = await User.findById(userId).populate({
-      path: 'orders',
+      path: "orders",
       populate: {
-        path: 'orders.product',
-        model: 'Product',
-        select: 'name price images brand',
+        path: "orders.product",
+        model: "Product",
+        select: "name price images brand",
       },
     });
 
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
     res.status(200).json({
@@ -439,7 +480,7 @@ const getAllOrders = async (req, res) => {
       orders: user.orders,
     });
   } catch (error) {
-    console.error('Error getting all orders:', error);
+    console.error("Error getting all orders:", error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -450,35 +491,46 @@ const getAllOrders = async (req, res) => {
 const getSingleOrder = async (req, res) => {
   try {
     const orderId = req.params.id;
-    const userId = req.body.userId; 
+    const userId = req.body.userId;
 
     if (!orderId) {
-      return res.status(400).json({ success: false, message: 'Order ID is required' });
+      return res
+        .status(400)
+        .json({ success: false, message: "Order ID is required" });
     }
 
     const user = await User.findById(userId);
 
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
     if (!user.orders.includes(orderId)) {
-      return res.status(403).json({ success: false, message: 'Order does not belong to this user' });
+      return res
+        .status(403)
+        .json({
+          success: false,
+          message: "Order does not belong to this user",
+        });
     }
 
     const order = await Order.findById(orderId).populate({
-      path: 'orders.product',
-      model: 'Product',
-      select: 'name price images brand',
+      path: "orders.product",
+      model: "Product",
+      select: "name price images brand",
     });
 
     if (!order) {
-      return res.status(404).json({ success: false, message: 'Order not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Order not found" });
     }
 
     res.status(200).json({ success: true, order });
   } catch (error) {
-    console.error('Error getting single order:', error);
+    console.error("Error getting single order:", error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -486,13 +538,13 @@ const getSingleOrder = async (req, res) => {
   }
 };
 
-const recalcRating = product => {
+const recalcRating = (product) => {
   product.numOfReviews = product.reviews.length;
   product.ratings =
     product.numOfReviews === 0
       ? 0
       : product.reviews.reduce((sum, r) => sum + r.rating, 0) /
-      product.numOfReviews;
+        product.numOfReviews;
 };
 
 const addReview = async (req, res) => {
@@ -500,26 +552,27 @@ const addReview = async (req, res) => {
     const { userId, rating, comment, productId } = req.body;
 
     if (!userId || !productId || rating === undefined) {
-      return res.status(400).json({ message: 'User ID, Product ID and Rating are required' });
+      return res
+        .status(400)
+        .json({ message: "User ID, Product ID and Rating are required" });
     }
 
     const product = await Product.findById(productId);
-    if (!product) return res.status(404).json({ message: 'Product not found' });
+    if (!product) return res.status(404).json({ message: "Product not found" });
 
-    
     const alreadyReviewed = product.reviews.some(
-      r => r.user.toString() === userId
+      (r) => r.user.toString() === userId
     );
     if (alreadyReviewed)
       return res
         .status(400)
-        .json({ message: 'User has already reviewed this product' });
+        .json({ message: "User has already reviewed this product" });
 
     product.reviews.push({ user: userId, rating, comment });
     recalcRating(product);
     await product.save();
 
-    res.status(201).json({ message: 'Review added', reviews: product.reviews });
+    res.status(201).json({ message: "Review added", reviews: product.reviews });
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -533,26 +586,26 @@ const updateReview = async (req, res) => {
     const { rating, comment, reviewId, productId } = req.body;
 
     const product = await Product.findById(productId);
-    if (!product) return res.status(404).json({ message: 'Product not found' });
+    if (!product) return res.status(404).json({ message: "Product not found" });
 
     const review = product.reviews.id(reviewId);
-    if (!review) return res.status(404).json({ message: 'Review not found' });
+    if (!review) return res.status(404).json({ message: "Review not found" });
 
     if (rating !== undefined) review.rating = rating;
     if (comment !== undefined) review.comment = comment;
-    review.createdAt = new Date(); 
+    review.createdAt = new Date();
 
     recalcRating(product);
     await product.save();
 
-    res.status(200).json({ message: 'Review updated', reviews: product.reviews });
-  } catch (error) {
     res
-      .status(500)
-      .json({
-        success: false,
-        message: error.message,
-      });
+      .status(200)
+      .json({ message: "Review updated", reviews: product.reviews });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
@@ -561,25 +614,25 @@ const deleteReview = async (req, res) => {
     const { productId, reviewId } = req.body;
 
     const product = await Product.findById(productId);
-    if (!product) return res.status(404).json({ message: 'Product not found' });
+    if (!product) return res.status(404).json({ message: "Product not found" });
 
     const reviewExists = product.reviews.some(
       (r) => r._id.toString() === reviewId
     );
     if (!reviewExists) {
-      return res.status(404).json({ message: 'Review not found' });
+      return res.status(404).json({ message: "Review not found" });
     }
 
-    
     product.reviews = product.reviews.filter(
       (r) => r._id.toString() !== reviewId
     );
 
-    
     recalcRating(product);
     await product.save();
 
-    res.status(200).json({ message: 'Review deleted', reviews: product.reviews });
+    res
+      .status(200)
+      .json({ message: "Review deleted", reviews: product.reviews });
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -593,12 +646,12 @@ const getAllReviews = async (req, res) => {
     const { productId } = req.params;
 
     const product = await Product.findById(productId).populate({
-      path: 'reviews.user',
-      select: 'name email', 
+      path: "reviews.user",
+      select: "name email",
     });
 
     if (!product) {
-      return res.status(404).json({ message: 'Product not found' });
+      return res.status(404).json({ message: "Product not found" });
     }
 
     res.status(200).json({
@@ -617,19 +670,21 @@ const getAllReviews = async (req, res) => {
 
 const getUserProfile = async (req, res) => {
   try {
-    const userId = req.body.userId; 
+    const userId = req.body.userId;
 
-    const user = await User.findById(userId).select('-password');
+    const user = await User.findById(userId).select("-password");
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
-    res.status(200).json({ 
-      success: true, 
-      user 
+    res.status(200).json({
+      success: true,
+      user,
     });
   } catch (error) {
-    console.error('Get User Profile Error:', error.message);
+    console.error("Get User Profile Error:", error.message);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -639,26 +694,24 @@ const getUserProfile = async (req, res) => {
 
 const getCart = async (req, res) => {
   try {
-    const userId = req.body.userId; 
-
-    
+    const userId = req.body.userId;
 
     const user = await User.findById(userId).populate({
-      path: 'cart.productId',
-      model: 'Product',
-      select: 'name price discountedPrice images brand stock'
+      path: "cart.productId",
+      model: "Product",
+      select: "name price discountedPrice images brand stock",
     });
 
-
     if (!user) {
-      console.log('ERROR: User not found in database:', userId);
-      return res.status(404).json({ success: false, message: 'User not found' });
+      console.log("ERROR: User not found in database:", userId);
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
-    console.log('User found, cart items count:', user.cart.length);
+    console.log("User found, cart items count:", user.cart.length);
 
-    
-    const cartItems = user.cart.map(item => ({
+    const cartItems = user.cart.map((item) => ({
       _id: item._id,
       productId: {
         _id: item.productId,
@@ -666,62 +719,60 @@ const getCart = async (req, res) => {
         price: item.price,
         discountedPrice: item.discountedPrice || null,
         images: item.image ? [item.image] : [],
-        brand: item.brand || 'Unknown',
-        stock: 999, 
+        brand: item.brand || "Unknown",
+        stock: 999,
       },
-      quantity: item.quantity
+      quantity: item.quantity,
     }));
 
-    console.log('Returning cart items:', cartItems.length);
+    console.log("Returning cart items:", cartItems.length);
 
-    res.status(200).json({ 
-      success: true, 
-      cart: cartItems 
+    res.status(200).json({
+      success: true,
+      cart: cartItems,
     });
   } catch (error) {
-    console.error('Get Cart Error:', error.message);
+    console.error("Get Cart Error:", error.message);
     res.status(500).json({
       success: false,
       message: error.message,
     });
   }
 };
-
 
 const getCategories = async (req, res) => {
   try {
-    const categories = await Product.distinct('category');
+    const categories = await Product.distinct("category");
     res.status(200).json({
       success: true,
-      categories: categories.sort()
+      categories: categories.sort(),
     });
   } catch (error) {
-    console.error('Get Categories Error:', error.message);
+    console.error("Get Categories Error:", error.message);
     res.status(500).json({
       success: false,
       message: error.message,
     });
   }
 };
-
 
 const getFeaturedProducts = async (req, res) => {
   try {
     const { limit = 10 } = req.query;
-    
-    const featuredProducts = await Product.find({ 
-      isFeatured: true 
+
+    const featuredProducts = await Product.find({
+      isFeatured: true,
     })
-    .sort({ ratings: -1, createdAt: -1 })
-    .limit(parseInt(limit));
+      .sort({ ratings: -1, createdAt: -1 })
+      .limit(parseInt(limit));
 
     res.status(200).json({
       success: true,
       count: featuredProducts.length,
-      products: featuredProducts
+      products: featuredProducts,
     });
   } catch (error) {
-    console.error('Get Featured Products Error:', error.message);
+    console.error("Get Featured Products Error:", error.message);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -730,7 +781,24 @@ const getFeaturedProducts = async (req, res) => {
 };
 
 export {
-  getAllProducts, updateUserProfile, placeOrder, getSingleProduct, addToCart, updateCartQuantity, removeFromCart,
-  addToWishlist, removeFromWishlist, getWishlist, getAllOrders, getSingleOrder,
-  addReview, updateReview, deleteReview, getAllReviews, getUserProfile, getCart, getCategories, getFeaturedProducts
+  getAllProducts,
+  updateUserProfile,
+  placeOrder,
+  getSingleProduct,
+  addToCart,
+  updateCartQuantity,
+  removeFromCart,
+  addToWishlist,
+  removeFromWishlist,
+  getWishlist,
+  getAllOrders,
+  getSingleOrder,
+  addReview,
+  updateReview,
+  deleteReview,
+  getAllReviews,
+  getUserProfile,
+  getCart,
+  getCategories,
+  getFeaturedProducts,
 };
