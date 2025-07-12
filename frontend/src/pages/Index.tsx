@@ -28,9 +28,8 @@ const Index = () => {
   const { toast } = useToast();
 
   const backendUrl =
-    import.meta.env.VITE_BACKEND_URL || "http:
+    import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
 
-  
   useEffect(() => {
     const onStorage = () => setIsLoggedIn(!!localStorage.getItem("authToken"));
     window.addEventListener("storage", onStorage);
@@ -41,7 +40,6 @@ const Index = () => {
     setIsLoggedIn(!!localStorage.getItem("authToken"));
   }, []);
 
-  
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -52,7 +50,6 @@ const Index = () => {
           throw new Error("Failed to load products");
         }
 
-        
         const mappedProducts: Product[] = data.products.map((prod: any) => ({
           _id: prod._id,
           name: prod.name,
@@ -60,7 +57,7 @@ const Index = () => {
           originalPrice: prod.price,
           rating: prod.ratings,
           reviews: prod.numOfReviews,
-          image: "🛍️", 
+          image: "🛍️",
           category: prod.category,
           imageUrl: prod.images?.[0]?.url ?? "",
         }));
