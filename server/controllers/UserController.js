@@ -7,7 +7,7 @@ const getAllProducts = async (req, res) => {
   try {
     const { search, category, minPrice, maxPrice, sort, page = 1, limit = 20 } = req.query;
     
-    // Build filter object
+    
     let filter = {};
     
     if (search) {
@@ -29,8 +29,8 @@ const getAllProducts = async (req, res) => {
       if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
     }
 
-    // Build sort object
-    let sortOption = { createdAt: -1 }; // default sort by newest
+    
+    let sortOption = { createdAt: -1 }; 
     if (sort) {
       switch (sort) {
         case 'price_asc':
@@ -48,7 +48,7 @@ const getAllProducts = async (req, res) => {
       }
     }
 
-    // Calculate pagination
+    
     const skip = (parseInt(page) - 1) * parseInt(limit);
     
     const products = await Product.find(filter)
@@ -89,7 +89,7 @@ const updateUserProfile = async (req, res) => {
     const user = await User.findById(userId).select('+password');
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    // Update fields
+    
     if (name) user.name = name;
     if (phone) user.phone = phone;
     if (address) user.address = { ...user.address, ...address };
@@ -126,7 +126,7 @@ const placeOrder = async (req, res) => {
     if (!orders || orders.length === 0)
       return res.status(400).json({ message: 'No order items provided' });
 
-    // Calculate itemsPrice
+    
     let itemsPrice = 0;
 
     for (const item of orders) {
@@ -136,8 +136,8 @@ const placeOrder = async (req, res) => {
       itemsPrice += product.price * item.quantity;
     }
 
-    const taxPrice = +(0.18 * itemsPrice).toFixed(2); // 18% GST
-    const shippingPrice = itemsPrice > 1000 ? 0 : 50; // Free shipping above ₹1000
+    const taxPrice = +(0.18 * itemsPrice).toFixed(2); 
+    const shippingPrice = itemsPrice > 1000 ? 0 : 50; 
     const totalPrice = +(itemsPrice + taxPrice + shippingPrice).toFixed(2);
 
     const newOrder = new Order({
@@ -164,6 +164,7 @@ const placeOrder = async (req, res) => {
     );
 
     res.status(201).json({
+      success: true,
       message: 'Order placed successfully',
       orderId: newOrder._id,
       order: newOrder
@@ -213,12 +214,12 @@ const addToCart = async (req, res) => {
     );
 
     if (cartItemIndex > -1) {
-      // If product already in cart, update quantity and total
+      
       user.cart[cartItemIndex].quantity = quantity;
       user.cart[cartItemIndex].total =
         user.cart[cartItemIndex].price * user.cart[cartItemIndex].quantity;
     } else {
-      // Add new product to cart
+      
       user.cart.push({
         productId: product._id.toString(),
         productName: product.name,
@@ -267,7 +268,7 @@ const updateCartQuantity = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    // For demo products, search by string productId
+    
     const cartItem = user.cart.find(item => item.productId === productId);
 
     if (!cartItem) {
@@ -275,7 +276,7 @@ const updateCartQuantity = async (req, res) => {
     }
 
     cartItem.quantity = quantity;
-    cartItem.total = cartItem.price * quantity; // Update total
+    cartItem.total = cartItem.price * quantity; 
     await user.save();
 
     res.status(200).json({
@@ -311,7 +312,7 @@ const removeFromCart = async (req, res) => {
 
     const initialCartLength = user.cart.length;
 
-    // For demo products, search by string productId
+    
     user.cart = user.cart.filter(
       item => item.productId !== productId
     );
@@ -394,7 +395,7 @@ const removeFromWishlist = async (req, res) => {
 
 const getWishlist = async (req, res) => {
   try {
-    const userId = req.body.userId; // Set by auth middleware
+    const userId = req.body.userId; 
 
     const user = await User.findById(userId).populate({
       path: 'wishlist',
@@ -418,7 +419,7 @@ const getWishlist = async (req, res) => {
 
 const getAllOrders = async (req, res) => {
   try {
-    const userId = req.body.userId; // Set by auth middleware
+    const userId = req.body.userId; 
 
     const user = await User.findById(userId).populate({
       path: 'orders',
@@ -449,7 +450,7 @@ const getAllOrders = async (req, res) => {
 const getSingleOrder = async (req, res) => {
   try {
     const orderId = req.params.id;
-    const userId = req.body.userId; // Set by auth middleware
+    const userId = req.body.userId; 
 
     if (!orderId) {
       return res.status(400).json({ success: false, message: 'Order ID is required' });
@@ -505,7 +506,7 @@ const addReview = async (req, res) => {
     const product = await Product.findById(productId);
     if (!product) return res.status(404).json({ message: 'Product not found' });
 
-    // prevent duplicate reviews by the same user
+    
     const alreadyReviewed = product.reviews.some(
       r => r.user.toString() === userId
     );
@@ -539,7 +540,7 @@ const updateReview = async (req, res) => {
 
     if (rating !== undefined) review.rating = rating;
     if (comment !== undefined) review.comment = comment;
-    review.createdAt = new Date(); // optional: refresh timestamp
+    review.createdAt = new Date(); 
 
     recalcRating(product);
     await product.save();
@@ -569,12 +570,12 @@ const deleteReview = async (req, res) => {
       return res.status(404).json({ message: 'Review not found' });
     }
 
-    // Remove the review using filter
+    
     product.reviews = product.reviews.filter(
       (r) => r._id.toString() !== reviewId
     );
 
-    // Recalculate ratings and save
+    
     recalcRating(product);
     await product.save();
 
@@ -593,7 +594,7 @@ const getAllReviews = async (req, res) => {
 
     const product = await Product.findById(productId).populate({
       path: 'reviews.user',
-      select: 'name email', // Add more fields if needed
+      select: 'name email', 
     });
 
     if (!product) {
@@ -616,7 +617,7 @@ const getAllReviews = async (req, res) => {
 
 const getUserProfile = async (req, res) => {
   try {
-    const userId = req.body.userId; // Set by auth middleware
+    const userId = req.body.userId; 
 
     const user = await User.findById(userId).select('-password');
     if (!user) {
@@ -638,9 +639,9 @@ const getUserProfile = async (req, res) => {
 
 const getCart = async (req, res) => {
   try {
-    const userId = req.body.userId; // Set by auth middleware
+    const userId = req.body.userId; 
 
-    // console.log("userId:", userId);
+    
 
     const user = await User.findById(userId).populate({
       path: 'cart.productId',
@@ -656,7 +657,7 @@ const getCart = async (req, res) => {
 
     console.log('User found, cart items count:', user.cart.length);
 
-    // Transform cart items to match expected frontend structure
+    
     const cartItems = user.cart.map(item => ({
       _id: item._id,
       productId: {
@@ -666,7 +667,7 @@ const getCart = async (req, res) => {
         discountedPrice: item.discountedPrice || null,
         images: item.image ? [item.image] : [],
         brand: item.brand || 'Unknown',
-        stock: 999, // Demo stock value
+        stock: 999, 
       },
       quantity: item.quantity
     }));
@@ -686,7 +687,7 @@ const getCart = async (req, res) => {
   }
 };
 
-// Add new API for getting categories
+
 const getCategories = async (req, res) => {
   try {
     const categories = await Product.distinct('category');
@@ -703,7 +704,7 @@ const getCategories = async (req, res) => {
   }
 };
 
-// Add featured products API
+
 const getFeaturedProducts = async (req, res) => {
   try {
     const { limit = 10 } = req.query;

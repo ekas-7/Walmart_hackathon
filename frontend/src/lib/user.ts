@@ -12,10 +12,10 @@ function getAuthHeaders() {
 async function handleApiResponse(response: Response) {
   const data = await response.json();
   if (!response.ok) {
-    console.error('API Error:', {
+    console.error("API Error:", {
       status: response.status,
       statusText: response.statusText,
-      data
+      data,
     });
     throw new Error(data.message || `HTTP error! status: ${response.status}`);
   }
@@ -28,20 +28,22 @@ export async function getAllProducts(params?: {
   category?: string;
   minPrice?: number;
   maxPrice?: number;
-  sort?: 'price_asc' | 'price_desc' | 'rating' | 'name';
+  sort?: "price_asc" | "price_desc" | "rating" | "name";
   page?: number;
   limit?: number;
 }) {
   const queryParams = new URLSearchParams();
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== '') {
+      if (value !== undefined && value !== null && value !== "") {
         queryParams.append(key, value.toString());
       }
     });
   }
-  
-  const url = `${API_BASE_URL}/api/user/products${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+
+  const url = `${API_BASE_URL}/api/user/products${
+    queryParams.toString() ? `?${queryParams.toString()}` : ""
+  }`;
   const res = await fetch(url);
   return handleApiResponse(res);
 }
@@ -57,7 +59,9 @@ export async function getCategories() {
 }
 
 export async function getFeaturedProducts(limit?: number) {
-  const url = `${API_BASE_URL}/api/user/featured-products${limit ? `?limit=${limit}` : ''}`;
+  const url = `${API_BASE_URL}/api/user/featured-products${
+    limit ? `?limit=${limit}` : ""
+  }`;
   const res = await fetch(url);
   return handleApiResponse(res);
 }
@@ -81,17 +85,20 @@ export async function updateUserProfile(data: any) {
 
 // Cart
 export async function getCart() {
-  console.log('getCart: Starting request');
+  console.log("getCart: Starting request");
   const headers = getAuthHeaders();
-  console.log('getCart: Headers:', headers);
-  
+  console.log("getCart: Headers:", headers);
+
   const res = await fetch(`${API_BASE_URL}/api/user/cart`, {
     headers,
   });
-  
-  console.log('getCart: Response status:', res.status);
-  console.log('getCart: Response headers:', Object.fromEntries(res.headers.entries()));
-  
+
+  console.log("getCart: Response status:", res.status);
+  console.log(
+    "getCart: Response headers:",
+    Object.fromEntries(res.headers.entries())
+  );
+
   return handleApiResponse(res);
 }
 
@@ -149,10 +156,30 @@ export async function getWishlist() {
 }
 
 // Orders
-export async function placeOrder(data: any) {
+export async function placeOrder(data: {
+  userId: string;
+  orders: { product: string; quantity: number }[];
+  shippingInfo: {
+    address: string;
+    street: string;
+    city: string;
+    pincode: string;
+    state: string;
+    country: string;
+    phone: string;
+  };
+  paymentInfo: {
+    method: string;
+    status: string;
+    transactionId?: string;
+  };
+}) {
   const res = await fetch(`${API_BASE_URL}/api/user/place-order`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
     body: JSON.stringify(data),
   });
   return handleApiResponse(res);
