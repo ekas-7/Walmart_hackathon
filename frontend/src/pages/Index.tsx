@@ -28,7 +28,7 @@ const Index = () => {
   const { toast } = useToast();
 
   const backendUrl =
-    import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
+    import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
 
   useEffect(() => {
     const onStorage = () => setIsLoggedIn(!!localStorage.getItem("authToken"));
