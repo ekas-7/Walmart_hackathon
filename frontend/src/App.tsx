@@ -31,6 +31,14 @@ const App = () => (
             <Route path="/signin" element={<Signin />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/user-demo" element={<UserDemo />} />
+            <Route
+              path="/cart/success"
+              element={
+                <AnimatedTick
+                  onComplete={() => (window.location.href = "/cart")}
+                />
+              }
+            />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
