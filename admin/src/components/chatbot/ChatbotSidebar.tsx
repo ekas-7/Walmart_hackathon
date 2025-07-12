@@ -10,7 +10,7 @@ import { useVoiceRecognition } from "@/hooks/useVoiceRecognition";
 interface Message {
   id: string;
   content: string;
-  role: 'user' | 'assistant';
+  role: "user" | "assistant";
   timestamp: Date;
   toolCalls?: any[];
 }
@@ -18,17 +18,25 @@ interface Message {
 export function ChatbotSidebar() {
   const [messages, setMessages] = useState<Message[]>([
     {
-      id: '1',
-      content: 'Hello! I\'m your AI assistant. I can help you with information about the admin panel, user analytics, system performance, and more. How can I assist you today?',
-      role: 'assistant',
-      timestamp: new Date()
-    }
+      id: "1",
+      content:
+        "Hello! I'm your AI assistant. I can help you with information about the admin panel, user analytics, system performance, and more. How can I assist you today?",
+      role: "assistant",
+      timestamp: new Date(),
+    },
   ]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { sendMessage } = useChatbot();
-  const { transcript, isListening, isSupported, startListening, stopListening, toggleListening } = useVoiceRecognition({ onResult: () => {} });
+  const {
+    transcript,
+    isListening,
+    isSupported,
+    startListening,
+    stopListening,
+    toggleListening,
+  } = useVoiceRecognition({ onResult: () => {} });
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -50,42 +58,42 @@ export function ChatbotSidebar() {
     const userMessage: Message = {
       id: Date.now().toString(),
       content: input,
-      role: 'user',
-      timestamp: new Date()
+      role: "user",
+      timestamp: new Date(),
     };
 
-    setMessages(prev => [...prev, userMessage]);
-    setInput('');
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
     setIsLoading(true);
 
     try {
       const response = await sendMessage(input, messages);
-      
+
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         content: response.content,
-        role: 'assistant',
+        role: "assistant",
         timestamp: new Date(),
-        toolCalls: response.toolCalls
+        toolCalls: response.toolCalls,
       };
 
-      setMessages(prev => [...prev, assistantMessage]);
+      setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
-      console.error('Error sending message:', error);
+      console.error("Error sending message:", error);
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
-        content: 'Sorry, I encountered an error. Please try again.',
-        role: 'assistant',
-        timestamp: new Date()
+        content: "Sorry, I encountered an error. Please try again.",
+        role: "assistant",
+        timestamp: new Date(),
       };
-      setMessages(prev => [...prev, errorMessage]);
+      setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
     }
@@ -113,102 +121,111 @@ export function ChatbotSidebar() {
 
       {/* Messages */}
       <ScrollArea className="flex-1 p-4">
-            <div className="space-y-4">
-              {messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={cn(
-                    "flex gap-3 max-w-full",
-                    message.role === 'user' ? "justify-end" : "justify-start"
-                  )}
-                >
-                  {message.role === 'assistant' && (
-                    <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                      <Bot className="w-4 h-4 text-primary-foreground" />
-                    </div>
-                  )}
-                  
-                  <div
-                    className={cn(
-                      "rounded-lg px-4 py-2 max-w-[220px] break-words",
-                      message.role === 'user'
-                        ? "bg-primary text-primary-foreground ml-auto"
-                        : "bg-muted text-foreground"
-                    )}
-                  >
-                    <p className="text-sm leading-relaxed">{message.content}</p>
-                    {message.toolCalls && message.toolCalls.length > 0 && (
-                      <div className="mt-2 text-xs opacity-70">
-                        Used tools: {message.toolCalls.map(tc => tc.function?.name).join(', ')}
-                      </div>
-                    )}
-                    <div className="text-xs opacity-50 mt-1">
-                      {message.timestamp.toLocaleTimeString()}
-                    </div>
-                  </div>
-
-                  {message.role === 'user' && (
-                    <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                      <User className="w-4 h-4 text-accent-foreground" />
-                    </div>
-                  )}
-                </div>
-              ))}
-              
-              {isLoading && (
-                <div className="flex gap-3 justify-start">
-                  <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                    <Bot className="w-4 h-4 text-primary-foreground" />
-                  </div>
-                  <div className="bg-muted rounded-lg px-4 py-2 flex items-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span className="text-sm text-muted-foreground">Thinking...</span>
-                  </div>
+        <div className="space-y-4">
+          {messages.map((message) => (
+            <div
+              key={message.id}
+              className={cn(
+                "flex gap-3 max-w-full",
+                message.role === "user" ? "justify-end" : "justify-start"
+              )}
+            >
+              {message.role === "assistant" && (
+                <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <Bot className="w-4 h-4 text-primary-foreground" />
                 </div>
               )}
-              
-              <div ref={messagesEndRef} />
-            </div>
-          </ScrollArea>
 
-          {/* Input */}
-          <div className="p-4 border-t border-border">
-            <div className="flex gap-2 items-center">
-              <Input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="Ask me anything..."
-                disabled={isLoading}
-                className="flex-1"
-              />
-              <Button
-                onClick={handleSendMessage}
-                disabled={!input.trim() || isLoading}
-                size="icon"
-                className="flex-shrink-0"
+              <div
+                className={cn(
+                  "rounded-lg px-4 py-2 max-w-[220px] break-words",
+                  message.role === "user"
+                    ? "bg-primary text-primary-foreground ml-auto"
+                    : "bg-muted text-foreground"
+                )}
               >
-                <Send className="w-4 h-4" />
-              </Button>
-              {isSupported && (
-                <Button
-                  onClick={isListening ? stopListening : startListening}
-                  size="icon"
-                  variant={isListening ? "default" : "outline"}
-                  className="flex-shrink-0"
-                  title={isListening ? "Stop voice input" : "Start voice input"}
-                  disabled={isLoading}
-                >
-                  {isListening ? <MicOff className="w-4 h-4 text-red-500" /> : <Mic className="w-4 h-4" />}
-                </Button>
+                <p className="text-sm leading-relaxed">{message.content}</p>
+                {message.toolCalls && message.toolCalls.length > 0 && (
+                  <div className="mt-2 text-xs opacity-70">
+                    Used tools:{" "}
+                    {message.toolCalls
+                      .map((tc) => tc.function?.name)
+                      .join(", ")}
+                  </div>
+                )}
+                <div className="text-xs opacity-50 mt-1">
+                  {message.timestamp.toLocaleTimeString()}
+                </div>
+              </div>
+
+              {message.role === "user" && (
+                <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <User className="w-4 h-4 text-accent-foreground" />
+                </div>
               )}
             </div>
-            {isListening && (
-              <div className="mt-2 text-xs text-muted-foreground flex items-center gap-2">
-                <Loader2 className="w-3 h-3 animate-spin" /> Listening...
+          ))}
+
+          {isLoading && (
+            <div className="flex gap-3 justify-start">
+              <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                <Bot className="w-4 h-4 text-primary-foreground" />
               </div>
-            )}
+              <div className="bg-muted rounded-lg px-4 py-2 flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span className="text-sm text-muted-foreground">
+                  Thinking...
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div ref={messagesEndRef} />
+        </div>
+      </ScrollArea>
+
+      {/* Input */}
+      <div className="p-4 border-t border-border">
+        <div className="flex gap-2 items-center">
+          <Input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyPress={handleKeyPress}
+            placeholder="Ask me anything..."
+            disabled={isLoading}
+            className="flex-1"
+          />
+          <Button
+            onClick={handleSendMessage}
+            disabled={!input.trim() || isLoading}
+            size="icon"
+            className="flex-shrink-0"
+          >
+            <Send className="w-4 h-4" />
+          </Button>
+          {isSupported && (
+            <Button
+              onClick={isListening ? stopListening : startListening}
+              size="icon"
+              variant={isListening ? "default" : "outline"}
+              className="flex-shrink-0"
+              title={isListening ? "Stop voice input" : "Start voice input"}
+              disabled={isLoading}
+            >
+              {isListening ? (
+                <MicOff className="w-4 h-4 text-red-500" />
+              ) : (
+                <Mic className="w-4 h-4" />
+              )}
+            </Button>
+          )}
+        </div>
+        {isListening && (
+          <div className="mt-2 text-xs text-muted-foreground flex items-center gap-2">
+            <Loader2 className="w-3 h-3 animate-spin" /> Listening...
           </div>
+        )}
+      </div>
     </div>
   );
 }
