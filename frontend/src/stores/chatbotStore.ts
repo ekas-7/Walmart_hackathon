@@ -202,7 +202,7 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
             const data = await response.json();
 
             if (data.success) {
-              return `✅ ${data.message}\n💰 Cart total: $${data.cartTotal}\n🛒 Items in cart: ${data.cartItemCount}`;
+              return `✅ ${data.message}\n`;
             } else {
               if (data.requiresAuth) {
                 return `❌ Please log in to add items to your cart.`;
@@ -289,7 +289,7 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
             const response = await fetch(
               `${import.meta.env.VITE_API_BASE_URL}/api/user/remove-from-cart`,
               {
-                method: "POST",
+                method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",
                   Authorization: `Bearer ${authToken}`,
@@ -304,7 +304,7 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
             const data = await response.json();
 
             if (data.success) {
-              return `✅ ${data.message}\n💰 Cart total: $${data.cartTotal}\n🛒 Items in cart: ${data.cartItemCount}`;
+              return `✅ ${data.message}\n`;
             } else {
               if (data.requiresAuth) {
                 return `❌ Please log in to manage your cart.`;
