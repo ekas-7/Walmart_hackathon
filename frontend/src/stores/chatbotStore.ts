@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { ChatbotState, Message, VoiceRecording, FunctionCall } from '../types/chatbot';
-import { searchProducts, getProductById, getDiabeticFriendlyProducts } from '../lib/demoData';
-import { addToCart, removeFromCart } from '../lib/user';
+import { searchProducts, getProductById, getDiabeticFriendlyProducts, addToCart, removeFromCart } from '../lib/demoData';
 
 interface ChatbotStore extends ChatbotState {
   // Actions
@@ -193,7 +192,12 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
               return `❌ Sorry, I couldn't find "${productName}" in our store.`;
             }
             const product = products[0];
-            return `✅ Found ${product.name} ($${product.price}) - Please ensure you're logged in to add to cart.`;
+            const result = addToCart(product._id, quantity);
+            if (result.success) {
+              return `✅ ${result.message}\n💰 Price: $${product.discountedPrice || product.price}\n⭐ Rating: ${product.ratings} (${product.numOfReviews} reviews)\n📦 Stock: ${product.stock} available`;
+            } else {
+              return `❌ ${result.message}`;
+            }
           }
         }
 
@@ -206,8 +210,8 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
           }
           
           const productList = products.slice(0, 5).map(p => 
-            `• ${p.name} - $${p.price}${p.isDiabeticFriendly ? ' (Diabetic-friendly)' : ''}`
-          ).join('\n');
+            `• ${p.name} by ${p.brand} - $${p.discountedPrice || p.price}${p.isDiabeticFriendly ? ' (Diabetic-friendly)' : ''}\n  ${p.category} • ${p.ratings}⭐ (${p.numOfReviews} reviews)`
+          ).join('\n\n');
           
           return `🛒 Found ${products.length} products:\n\n${productList}`;
         }
@@ -297,8 +301,8 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
           if (condition?.toLowerCase().includes('diabet')) {
             const products = getDiabeticFriendlyProducts();
             const recommendations = products.slice(0, 3).map(p => 
-              `• ${p.name} - $${p.price} (${p.nutritionInfo?.sugar || 0}g sugar)`
-            ).join('\n');
+              `• ${p.name} by ${p.brand} - $${p.discountedPrice || p.price} (${p.nutritionInfo?.sugar || 0}g sugar)\n  ⭐ ${p.ratings} • ${p.stock} in stock`
+            ).join('\n\n');
             
             return `🏥 Diabetic-friendly recommendations:\n\n${recommendations}`;
           }

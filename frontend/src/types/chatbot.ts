@@ -57,17 +57,40 @@ export interface ChatResponse {
 
 // Demo product data interface
 export interface DemoProduct {
-  id: string;
+  _id: string;
   name: string;
-  price: number;
-  category: string;
   description: string;
+  price: number;
+  discountedPrice?: number;
+  stock: number;
+  category: string;
+  brand: string;
+  images: Array<{
+    _id: string;
+    public_id: string;
+    url: string;
+  }>;
+  ratings: number;
+  numOfReviews: number;
+  reviews: any[];
+  isFeatured: boolean;
+  createdAt: string;
+  // Legacy support for existing functionality
   isDiabeticFriendly?: boolean;
   nutritionInfo?: {
     sugar: number;
     carbs: number;
     fiber: number;
   };
+}
+
+export interface ProductsResponse {
+  success: boolean;
+  count: number;
+  totalProducts: number;
+  totalPages: number;
+  currentPage: number;
+  products: DemoProduct[];
 }
 
 // Additional interfaces for complete implementation
