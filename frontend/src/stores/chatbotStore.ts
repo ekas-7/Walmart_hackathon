@@ -151,6 +151,13 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
             return `❌ Please log in to add items to your cart.`;
           }
 
+          // First, search for the product to get its ID
+          const products = searchProducts(productName);
+          if (products.length === 0) {
+            return `❌ Sorry, I couldn't find "${productName}" in our store.`;
+          }
+          const product = products[0];
+
           try {
             const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chatbot/cart/add`, {
               method: 'POST',
@@ -159,6 +166,7 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
                 'Authorization': `Bearer ${authToken}`
               },
               body: JSON.stringify({
+                productId: product._id,
                 productName,
                 quantity
               })
@@ -224,6 +232,13 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
             return `❌ Please log in to manage your cart.`;
           }
 
+          // First, search for the product to get its ID
+          const products = searchProducts(productName);
+          if (products.length === 0) {
+            return `❌ Sorry, I couldn't find "${productName}" in our store.`;
+          }
+          const product = products[0];
+
           try {
             const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chatbot/cart/remove`, {
               method: 'POST',
@@ -232,6 +247,7 @@ export const useChatbotStore = create<ChatbotStore>((set, get) => ({
                 'Authorization': `Bearer ${authToken}`
               },
               body: JSON.stringify({
+                productId: product._id,
                 productName
               })
             });
