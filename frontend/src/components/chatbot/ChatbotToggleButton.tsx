@@ -1,7 +1,7 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { MessageCircle, Bot, X } from 'lucide-react';
-import { useChatbotStore } from '../../stores/chatbotStore';
+import React from "react";
+import { motion } from "framer-motion";
+import { MessageCircle, Bot, X } from "lucide-react";
+import { useChatbotStore } from "../../stores/chatbotStore";
 
 const ChatbotToggleButton: React.FC = () => {
   const { isOpen, setOpen } = useChatbotStore();
@@ -10,9 +10,9 @@ const ChatbotToggleButton: React.FC = () => {
     <motion.button
       onClick={() => setOpen(!isOpen)}
       className={`flex items-center gap-2 px-3 py-2 rounded-lg font-medium transition-colors ${
-        isOpen 
-          ? 'bg-gray-600 hover:bg-gray-700 text-white' 
-          : 'bg-yellow-400 hover:bg-yellow-500 text-blue-600'
+        isOpen
+          ? "bg-gray-600 hover:bg-gray-700 text-white"
+          : "bg-yellow-400 hover:bg-yellow-500 text-blue-600"
       }`}
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
@@ -28,7 +28,7 @@ const ChatbotToggleButton: React.FC = () => {
       ) : (
         <>
           <Bot className="w-4 h-4" />
-          <span className="hidden sm:inline text-sm">AI Help</span>
+          <span className="hidden sm:inline text-sm">SparkShop</span>
         </>
       )}
     </motion.button>
