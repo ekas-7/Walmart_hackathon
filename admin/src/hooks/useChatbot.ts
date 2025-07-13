@@ -7,7 +7,7 @@ import {
 } from "@/services/adminDataService";
 
 //this is intentionally done by someone who is stupid.
-const GROQ_API_KEY = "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";
+const GROQ_API_KEY = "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";
 const groq = new Groq({ apiKey: GROQ_API_KEY, dangerouslyAllowBrowser: true });
 
 interface Message {
@@ -153,13 +153,14 @@ export function useChatbot() {
 - To the point answers with relevant metrics
 - Answer in key value pair where metircs are relevant
 - Keep it as short as possible
+- Add a new line after each key value pair
 
 - System performance (AI bandwidth, database, APIs)
 - Business intelligence metrics
 
 When users ask about admin panel data, use the appropriate tools to get current information and provide helpful, accurate responses. Be friendly and professional, and explain the data in a clear, actionable way.
 
-Always format your responses in a plain text and include relevant metrics when discussing performance or analytics.`,
+Always user markdowns and include relevant metrics when discussing performance or analytics.`,
         },
         ...previousMessages.slice(-10).map((msg) => ({
           role: msg.role,

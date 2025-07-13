@@ -10,18 +10,18 @@ import { AdminLayout } from "./components/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ChatbotMonitor from "./pages/admin/ChatbotMonitor";
 import DatabaseOperations from "./pages/admin/DatabaseOperations";
-import { FloatingChatbot } from "./components/chatbot/FloatingChatbot";
+import FloatingChatbot from "./components/chatbot/FloatingChatbot";
 
 const queryClient = new QueryClient();
 
 // Component to conditionally render chatbot
 function ConditionalChatbot() {
   const location = useLocation();
-  
-  if (location.pathname.startsWith('/admin')) {
+
+  if (location.pathname.startsWith("/admin")) {
     return <FloatingChatbot />;
   }
-  
+
   return null;
 }
 
@@ -45,7 +45,7 @@ const App = () => {
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
-          
+
           {/* Permanent AI Chatbot Sidebar - always visible on admin routes */}
           <ConditionalChatbot />
         </BrowserRouter>
