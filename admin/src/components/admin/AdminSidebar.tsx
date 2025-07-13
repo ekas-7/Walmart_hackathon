@@ -63,12 +63,12 @@ export function AdminSidebar({ isOpen, onToggle }: AdminSidebarProps) {
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-border">
+        <div className="flex items-center justify-between p-2 border-b border-border">
           <div className={cn("flex items-center gap-3", !isOpen && "hidden")}>
             <img
               src="/walmart.png"
               alt="Walmart Logo"
-              className="w-8 h-8 rounded-lg object-cover"
+              className="w-12 h-12 rounded-lg object-cover"
             />
             <div>
               <h2 className="text-lg font-bold text-foreground">Walmart AI</h2>
