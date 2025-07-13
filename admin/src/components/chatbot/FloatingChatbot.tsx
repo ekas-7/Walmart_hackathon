@@ -11,6 +11,7 @@ import {
   Minimize2,
 } from "lucide-react";
 import { useChatbot } from "@/hooks/useChatbot";
+import { useVoiceRecognition } from "@/hooks/useVoiceRecognition";
 
 interface Message {
   id: string;
@@ -187,15 +188,6 @@ const MarkdownText = ({ text }: { text: string }) => {
 
   return <div className="text-xs leading-relaxed">{processText(text)}</div>;
 };
-
-const useVoiceRecognition = ({ onResult }: { onResult: () => void }) => ({
-  transcript: "",
-  isListening: false,
-  isSupported: true,
-  startListening: () => console.log("Start listening"),
-  stopListening: () => console.log("Stop listening"),
-  toggleListening: () => console.log("Toggle listening"),
-});
 
 export default function FloatingChatbot() {
   const [isOpen, setIsOpen] = useState(false);

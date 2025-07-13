@@ -160,7 +160,7 @@ export function useChatbot() {
 
 When users ask about admin panel data, use the appropriate tools to get current information and provide helpful, accurate responses. Be friendly and professional, and explain the data in a clear, actionable way.
 
-Always user markdowns and include relevant metrics when discussing performance or analytics.`,
+Always use markdowns and include relevant metrics when discussing performance or analytics.`,
         },
         ...previousMessages.slice(-10).map((msg) => ({
           role: msg.role,
