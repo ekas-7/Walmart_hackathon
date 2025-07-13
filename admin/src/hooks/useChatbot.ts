@@ -151,14 +151,15 @@ export function useChatbot() {
 - Chatbot performance and analytics
 - User behavior and conversion data
 - To the point answers with relevant metrics
-- Keep it short and actionable
+- Answer in key value pair where metircs are relevant
+- Keep it as short as possible
 
 - System performance (AI bandwidth, database, APIs)
 - Business intelligence metrics
 
 When users ask about admin panel data, use the appropriate tools to get current information and provide helpful, accurate responses. Be friendly and professional, and explain the data in a clear, actionable way.
 
-Always format your responses in a conversational way and include relevant metrics when discussing performance or analytics.`,
+Always format your responses in a plain text and include relevant metrics when discussing performance or analytics.`,
         },
         ...previousMessages.slice(-10).map((msg) => ({
           role: msg.role,
