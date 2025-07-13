@@ -1,7 +1,7 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { MessageCircle, X, Bot } from 'lucide-react';
-import { useChatbotStore } from '../../stores/chatbotStore';
+import React from "react";
+import { motion } from "framer-motion";
+import { MessageCircle, X, Bot } from "lucide-react";
+import { useChatbotStore } from "../../stores/chatbotStore";
 
 const FloatingChatBubble: React.FC = () => {
   const { isOpen, setOpen } = useChatbotStore();
@@ -13,19 +13,19 @@ const FloatingChatBubble: React.FC = () => {
         className="fixed bottom-6 right-6 z-50"
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ 
-          type: "spring", 
-          stiffness: 260, 
+        transition={{
+          type: "spring",
+          stiffness: 260,
           damping: 20,
-          delay: 0.5 
+          delay: 0.5,
         }}
       >
         <motion.button
           onClick={() => setOpen(!isOpen)}
           className={`w-16 h-16 rounded-full shadow-lg flex items-center justify-center text-white relative overflow-hidden ${
-            isOpen 
-              ? 'bg-red-500 hover:bg-red-600' 
-              : 'bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700'
+            isOpen
+              ? "bg-red-500 hover:bg-red-600"
+              : "bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
           }`}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
@@ -36,15 +36,15 @@ const FloatingChatBubble: React.FC = () => {
             className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500"
             animate={{
               scale: isOpen ? 0 : [1, 1.2, 1],
-              opacity: isOpen ? 0 : [0.5, 0.8, 0.5]
+              opacity: isOpen ? 0 : [0.5, 0.8, 0.5],
             }}
             transition={{
               duration: 2,
               repeat: isOpen ? 0 : Infinity,
-              ease: "easeInOut"
+              ease: "easeInOut",
             }}
           />
-          
+
           {/* Icon with Animation */}
           <motion.div
             initial={false}
@@ -64,12 +64,12 @@ const FloatingChatBubble: React.FC = () => {
               className="absolute inset-0 rounded-full border-2 border-white/30"
               animate={{
                 scale: [1, 1.3, 1],
-                opacity: [0.5, 0, 0.5]
+                opacity: [0.5, 0, 0.5],
               }}
               transition={{
                 duration: 2,
                 repeat: Infinity,
-                ease: "easeInOut"
+                ease: "easeInOut",
               }}
             />
           )}
@@ -112,7 +112,7 @@ const AnimatedNotificationBadge: React.FC = () => {
         transition={{
           duration: 1,
           repeat: Infinity,
-          ease: "easeInOut"
+          ease: "easeInOut",
         }}
       />
     </motion.div>
@@ -126,7 +126,7 @@ const ChatTooltip: React.FC = () => {
     // Show tooltip after 3 seconds, hide after 8 seconds
     const showTimer = setTimeout(() => setIsVisible(true), 3000);
     const hideTimer = setTimeout(() => setIsVisible(false), 8000);
-    
+
     return () => {
       clearTimeout(showTimer);
       clearTimeout(hideTimer);
@@ -145,27 +145,37 @@ const ChatTooltip: React.FC = () => {
     >
       {/* Arrow */}
       <div className="absolute bottom-[-8px] right-6 w-4 h-4 bg-white border-r border-b border-gray-200 transform rotate-45" />
-      
+
       {/* Content */}
       <div className="flex items-start gap-3">
         <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
           <Bot className="w-4 h-4 text-white" />
         </div>
         <div className="flex-1">
-          <h4 className="font-semibold text-gray-900 text-sm">AI Shopping Assistant</h4>
+          <h4 className="font-semibold text-gray-900 text-sm">SparkShop</h4>
           <p className="text-xs text-gray-600 mt-1">
-            Try voice commands like "Add milk to cart" or "Find gaming laptops under $1000"
+            Try voice commands like "Add milk to cart" or "Find gaming laptops
+            under $1000"
           </p>
         </div>
       </div>
-      
+
       {/* Voice Indicator */}
       <div className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100">
         <div className="flex items-center gap-1">
           <div className="w-1 h-3 bg-blue-500 rounded animate-pulse" />
-          <div className="w-1 h-2 bg-blue-400 rounded animate-pulse" style={{ animationDelay: '0.1s' }} />
-          <div className="w-1 h-4 bg-blue-500 rounded animate-pulse" style={{ animationDelay: '0.2s' }} />
-          <div className="w-1 h-2 bg-blue-400 rounded animate-pulse" style={{ animationDelay: '0.3s' }} />
+          <div
+            className="w-1 h-2 bg-blue-400 rounded animate-pulse"
+            style={{ animationDelay: "0.1s" }}
+          />
+          <div
+            className="w-1 h-4 bg-blue-500 rounded animate-pulse"
+            style={{ animationDelay: "0.2s" }}
+          />
+          <div
+            className="w-1 h-2 bg-blue-400 rounded animate-pulse"
+            style={{ animationDelay: "0.3s" }}
+          />
         </div>
         <span className="text-xs text-gray-500">Voice enabled</span>
       </div>
