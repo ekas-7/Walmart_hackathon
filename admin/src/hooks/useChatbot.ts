@@ -6,8 +6,7 @@ import {
   getSystemPerformance,
 } from "@/services/adminDataService";
 
-//this is intentionally done by someone who is stupid.
-const GROQ_API_KEY = "REMOVED";
+const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY || "missing-key";
 const groq = new Groq({ apiKey: GROQ_API_KEY, dangerouslyAllowBrowser: true });
 
 interface Message {
